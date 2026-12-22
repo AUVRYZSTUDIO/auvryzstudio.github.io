@@ -45,12 +45,15 @@ async function loadList(){const {data,error}=await sb.from('preventivi').select(
 function route(){
   closeModal();
   const h=(location.hash||'#elenco').slice(1);const [v,id]=h.split('/');
+  if(dirty&&ccur&&!(v==='contratto')){if(!confirm('Il contratto ha modifiche non salvate. Uscire lo stesso?')){history.replaceState(null,'',ccur.id?'#contratto/'+ccur.id:'#contratto/nuovo');return}dirty=false}
   if(dirty&&cur&&!(v==='modifica'&&id===cur.id)&&!(v==='nuovo'&&!cur.id)){if(!confirm('Ci sono modifiche non salvate. Uscire lo stesso?')){history.replaceState(null,'',cur.id?'#modifica/'+cur.id:'#nuovo');return}dirty=false}
-  $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v||(v==='modifica'&&a.dataset.v==='nuovo')));
+  $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v||(v==='modifica'&&a.dataset.v==='nuovo')||(v==='contratto'&&a.dataset.v==='contratti')));
   if(v==='nuovo'){if(!cur||cur.id||!dirty)cur=newQuote();editor()}
   else if(v==='modifica'){const q=list.find(x=>x.id===id);if(!q){location.hash='elenco';return}if(!cur||cur.id!==id){cur=clone(q)}editor()}
   else if(v==='listino')vListino();
   else if(v==='admin'&&isAdmin())vAdmin();
+  else if(v==='contratti')vContratti();
+  else if(v==='contratto')vContratto(id);
   else vElenco();
   scrollTo(0,0);
 }
@@ -81,7 +84,7 @@ function editor(){
   const c=cur.cliente,o=cur.opzioni;
   $('#view').innerHTML=`<div class="head"><div><h1>${cur.numero?'Preventivo '+esc(cur.numero):'Nuovo preventivo'}</h1><p class="muted">${cur.id?'Ultima modifica '+fmtDate(cur.updated_at):'Scegli le voci: prezzi e tempi si calcolano da soli.'}</p></div>
     <div class="acts"><select id="eSt" aria-label="Stato">${Object.entries(STATI).map(([k,v])=>`<option value="${k}" ${cur.stato===k?'selected':''}>${v}</option>`).join('')}</select>
-    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eDesk">${cur.opzioni.desk_tenant?'Attivato nel Desk ✓':'Attiva nel Desk'}</button>`:''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
+    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eContr">Contratto</button>`:''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eDesk">${cur.opzioni.desk_tenant?'Attivato nel Desk ✓':'Attiva nel Desk'}</button>`:''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
   <div class="ed">
    <div class="ed-l">
     <section class="card"><h2>1. Cliente</h2><div class="form">
@@ -142,6 +145,7 @@ function editor(){
     cur.righe.push({id:uid(),voce:'ai_canone',nome:`Assistente AI al telefono – fino a ${n} chiamate al mese`,desc:`Risponde 24 ore su 24, prenota e prende ordini. Circa ${r.minuti.toLocaleString('it-IT')} minuti di conversazione al mese inclusi.`,unita:'mese',qta:1,ore:null,prezzoFisso:pr,tipo:'mese',costo:r.costo});
     if(!cur.righe.some(x=>x.voce==='ai_setup'))addVoce('ai_setup');dirty=true;refresh();toast('Canone AI aggiunto')};
   if($('#eDesk'))$('#eDesk').onclick=attivaDesk;
+  if($('#eContr'))$('#eContr').onclick=async()=>{await loadContr();const ex=clist.find(c=>c.preventivo_id===cur.id&&c.stato!=='annullato');if(ex){location.hash='contratto/'+ex.id;return}ccur=contrDaPreventivo(list.find(p=>p.id===cur.id)||cur);location.hash='contratto/nuovo'};
   $('#eSave').onclick=save;$('#ePrint').onclick=printDoc;$('#eShare').onclick=share;
   if($('#eDel'))$('#eDel').onclick=async()=>{if(!confirm('Eliminare il preventivo '+cur.numero+'? Il link del cliente smette di funzionare.'))return;const {error}=await sb.from('preventivi').delete().eq('id',cur.id);if(error)return toast(error.message,'err');dirty=false;cur=null;await loadList();location.hash='elenco';toast('Preventivo eliminato')};
   if($('#eDup'))$('#eDup').onclick=()=>{const q=clone(cur);q.id=null;q.numero=null;q.stato='bozza';q.condiviso=false;delete q.token;cur=q;dirty=true;history.replaceState(null,'','#nuovo');editor();toast('Copia creata: ricordati di salvarla')};
@@ -307,6 +311,99 @@ function editColl(x){
     if(error){$('#cErr').textContent=error.message;return}
     if(n)credBox('Collaboratore aggiunto',credTeam(em,pw));else{closeModal();toast('Salvato')}vAdmin()};
   if($('#cDel'))$('#cDel').onclick=async()=>{if(!confirm('Togliere '+x.email+' dal team? Non potrà più fare preventivi. I suoi preventivi restano.'))return;const {error}=await sb.rpc('team_togli',{p_email:x.email});if(error)return toast(error.message,'err');closeModal();toast('Tolto dal team');vAdmin()};
+}
+
+
+/* ---------- contratti ---------- */
+const CD=window.ContrDoc;let clist=[],ccur=null;
+const CSTATI={bozza:'Bozza',inviato:'Da firmare',firmato:'Firmato',annullato:'Annullato'};
+async function loadContr(){const {data,error}=await sb.from('contratti').select('*').order('created_at',{ascending:false}).limit(500);if(error){toast('Contratti: '+error.message,'err');clist=[];return}clist=data||[]}
+function contrDaPreventivo(p){const c=p?p.cliente||{}:{};const t=p?p.totali||{}:{};const o=p?p.opzioni||{}:{};
+  return {id:null,numero:null,stato:'bozza',preventivo_id:p?p.id:null,
+    cliente:{ragione:c.attivita||'',referente:c.referente||'',email:c.email||'',telefono:c.telefono||'',sede:c.citta||'',carica:'Titolare'},
+    dati:{preventivo:p?p.numero:'',fornitore:{...S.studio},servizi:p?(p.righe||[]).map(r=>({voce:r.voce,nome:r.nome,desc:r.desc,qta:r.qta,tipo:r.tipo||'una',prezzo:r.prezzoCalc??(r.manuale?r.prezzo:r.prezzoFisso)??0})):[],
+      una:t.una||0,mese:t.mese||0,anno:t.anno||0,iva:o.iva||0,sconto:o.sconto||0,rate:o.rate||1,acconto:o.acconto??S.acconto,prova:o.prova||0,giorni:t.giorni||15,
+      preavviso:30,minimo:0,foro:'',luogo:'',inizio:'',metodi:S.studio.pagamenti||'',note:''},
+    clausole:CD.CLAUSOLE.map(k=>({...k,on:true})),condiviso:false}}
+async function vContratti(){
+  await loadContr();
+  const acc=list.filter(p=>p.stato==='accettato'&&!clist.some(c=>c.preventivo_id===p.id));
+  $('#view').innerHTML=`<div class="head"><div><h1>Contratti</h1><p class="muted">Contratti con i clienti, firmati online con il dito o il mouse.</p></div><button class="btn pri" id="kNew">+ Nuovo contratto</button></div>
+    ${acc.length?`<div class="card"><h2>Preventivi accettati senza contratto</h2><div class="chips">${acc.map(p=>`<button class="chip" data-fromp="${p.id}">${esc(p.numero)} · ${esc(p.cliente?.attivita||'')}</button>`).join('')}</div></div>`:''}
+    <div class="list">${clist.length?clist.map(c=>`<a class="row" href="#contratto/${c.id}"><span class="num">${esc(c.numero)}</span><span class="cl"><b>${esc(c.cliente?.ragione||'Senza nome')}</b><small>${c.dati?.preventivo?'Preventivo '+esc(c.dati.preventivo)+' · ':''}${fmtDate(c.created_at)}${c.firma_cliente?' · firmato da '+esc(c.firma_cliente.nome):''}</small></span><span class="tot"><b>${eur(c.dati?.una||0)}</b>${c.dati?.mese?`<small>+ ${eur(c.dati.mese)}/mese</small>`:''}</span><span class="st st-${c.stato==='firmato'?'accettato':c.stato==='inviato'?'inviato':c.stato==='annullato'?'rifiutato':'bozza'}">${CSTATI[c.stato]}</span></a>`).join(''):'<div class="empty"><p>Ancora nessun contratto. Si parte di solito da un preventivo accettato.</p></div>'}</div>`;
+  $('#kNew').onclick=()=>{ccur=contrDaPreventivo(null);location.hash='contratto/nuovo'};
+  $$('[data-fromp]').forEach(b=>b.onclick=()=>{ccur=contrDaPreventivo(list.find(p=>p.id===b.dataset.fromp));location.hash='contratto/nuovo'});
+}
+async function vContratto(id){
+  if(id!=='nuovo'){if(!clist.length)await loadContr();const c=clist.find(x=>x.id===id);if(!c){location.hash='contratti';return}if(!ccur||ccur.id!==id)ccur=clone(c)}
+  else if(!ccur||ccur.id)ccur=contrDaPreventivo(null);
+  const c=ccur,k=c.cliente,d=c.dati,lock=c.stato==='firmato'||c.stato==='annullato';
+  $('#view').innerHTML=`<div class="head"><div><h1>${c.numero?'Contratto '+esc(c.numero):'Nuovo contratto'}</h1><p class="muted">${lock?'Contratto '+CSTATI[c.stato].toLowerCase()+': non si può più modificare.':'Controlla i dati, scegli le clausole, firma e manda il link al cliente.'}</p></div>
+    <div class="acts">${c.id&&!lock?'<button class="btn ghost" id="kAnn">Annulla contratto</button>':''}<button class="btn" id="kPrint">PDF / Stampa</button>${c.id&&!lock?'<button class="btn" id="kSign">'+(c.firma_fornitore?'Firmato da noi ✓':'Firma come fornitore')+'</button><button class="btn" id="kShare">Link per la firma</button>':''}${lock?'':'<button class="btn pri" id="kSave">Salva</button>'}</div></div>
+  <div class="ed"><div class="ed-l">
+   <section class="card"><h2>1. Cliente</h2><div class="form">
+    <label>Ragione sociale o nome attività<input data-k="ragione" value="${esc(k.ragione||'')}"></label><label>Partita IVA<input data-k="piva" value="${esc(k.piva||'')}"></label>
+    <label>Codice fiscale<input data-k="cf" value="${esc(k.cf||'')}"></label><label>Sede (indirizzo completo)<input data-k="sede" value="${esc(k.sede||'')}"></label>
+    <label>Chi firma<input data-k="referente" value="${esc(k.referente||'')}" placeholder="Nome e cognome"></label><label>In qualità di<input data-k="carica" value="${esc(k.carica||'')}" placeholder="Titolare, legale rappresentante…"></label>
+    <label>Email<input data-k="email" type="email" value="${esc(k.email||'')}"></label><label>PEC<input data-k="pec" value="${esc(k.pec||'')}"></label></div></section>
+   <section class="card"><h2>Fornitore</h2><p class="muted">Chi firma per Auvryz Studio. Di base sono i dati di Listino → Dati dello studio.</p><div class="form">
+    <label>Intestatario (nome e cognome o ditta)<input data-f="intestatario" value="${esc(d.fornitore?.intestatario||'')}"></label><label>Codice fiscale o P.IVA<input data-f="cf" value="${esc(d.fornitore?.cf||'')}"></label>
+    <label class="full">Indirizzo<input data-f="indirizzo" value="${esc(d.fornitore?.indirizzo||'')}"></label></div></section>
+   <section class="card"><h2>2. Condizioni economiche e durata</h2><p class="muted">${d.preventivo?'Presi dal preventivo '+esc(d.preventivo)+'.':'Nessun preventivo collegato: compila a mano.'}</p><div class="form f4">
+    <label>Una tantum (€)<input type="number" data-d="una" value="${d.una||0}"></label><label>Ogni mese (€)<input type="number" data-d="mese" value="${d.mese||0}"></label><label>Ogni anno (€)<input type="number" data-d="anno" value="${d.anno||0}"></label>
+    <label>Acconto %<input type="number" data-d="acconto" value="${d.acconto||0}"></label><label>Rate<input type="number" min="1" max="12" data-d="rate" value="${d.rate||1}"></label><label>Mesi di prova<input type="number" min="0" max="6" data-d="prova" value="${d.prova||0}"></label>
+    <label>Consegna (giorni lav.)<input type="number" data-d="giorni" value="${d.giorni||15}"></label><label>Preavviso disdetta (giorni)<input type="number" data-d="preavviso" value="${d.preavviso||30}"></label><label>Durata minima (mesi, 0 = nessuna)<input type="number" min="0" data-d="minimo" value="${d.minimo||0}"></label>
+    <label>Inizio abbonamenti<input type="date" data-d="inizio" value="${esc(d.inizio||'')}"></label><label>Luogo di firma<input data-d="luogo" value="${esc(d.luogo||'')}" placeholder="Città"></label><label>Foro competente<input data-d="foro" value="${esc(d.foro||'')}" placeholder="Città del fornitore"></label>
+    <label class="full">Metodi di pagamento<input data-d="metodi" value="${esc(d.metodi||'')}" placeholder="Bonifico su IBAN …"></label>
+    <label class="full">Accordi particolari<textarea data-d="note" rows="2" placeholder="Es. foto fornite dal cliente; stampante non inclusa">${esc(d.note||'')}</textarea></label></div>
+    ${d.servizi&&d.servizi.length?`<p class="muted" style="margin:10px 0 0">${d.servizi.length} servizi dal preventivo, mostrati nell'articolo «Servizi e corrispettivi».</p>`:''}</section>
+   <section class="card"><h2>3. Clausole</h2><p class="muted">Togli quelle che non servono o modifica il testo. Quelle con * vanno approvate a parte dal cliente (artt. 1341-1342 c.c.).</p><div class="cls">${c.clausole.map((x,i)=>`<details class="cl-i"><summary><label class="chk"><input type="checkbox" data-con="${i}" ${x.on!==false?'checked':''} style="width:auto;min-height:0"> ${esc(x.titolo)}${x.vessatoria?' *':''}${x.solo==='ai'?' <small>(solo con assistente AI)</small>':''}</label></summary>${x.auto?'<p class="muted">Si compila da solo con i dati qui sopra.</p>':`<textarea data-ctx="${i}" rows="5">${esc(x.testo)}</textarea>`}</details>`).join('')}</div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Segnaposto che si compilano da soli: {giorni} {preavviso} {foro} {inizio} {minimo} {preventivo}</p></section>
+  </div><aside class="ed-r"><div class="sticky"><div class="paper" id="cpaper"></div></div></aside></div>`;
+  const draw=()=>{$('#cpaper').innerHTML=CD.render(c,S.studio)};draw();
+  if(lock){$$('#view .ed-l input,#view .ed-l textarea,#view .ed-l select').forEach(i=>i.disabled=true)}
+  else{
+    $$('[data-k]').forEach(i=>i.oninput=()=>{k[i.dataset.k]=i.value;dirty=true;draw()});
+    $$('[data-f]').forEach(i=>i.oninput=()=>{d.fornitore=d.fornitore||{...S.studio};d.fornitore[i.dataset.f]=i.value;dirty=true;draw()});
+    $$('[data-d]').forEach(i=>i.oninput=()=>{d[i.dataset.d]=i.type==='number'?+i.value:i.value;dirty=true;draw()});
+    $$('[data-con]').forEach(i=>i.onchange=()=>{c.clausole[i.dataset.con].on=i.checked;dirty=true;draw()});
+    $$('[data-ctx]').forEach(i=>i.oninput=()=>{c.clausole[i.dataset.ctx].testo=i.value;dirty=true;draw()});
+    $('#kSave').onclick=saveContr;
+  }
+  $('#kPrint').onclick=()=>{$('#printArea').innerHTML=CD.render(c,S.studio);const old=document.title;document.title='Contratto '+(c.numero||'')+' - '+(k.ragione||'');setTimeout(()=>{print();document.title=old},150)};
+  if($('#kSign'))$('#kSign').onclick=firmaFornitore;
+  if($('#kShare'))$('#kShare').onclick=shareContr;
+  if($('#kAnn'))$('#kAnn').onclick=async()=>{if(!confirm('Annullare il contratto '+c.numero+'? Il link per la firma smette di funzionare.'))return;const {error}=await sb.from('contratti').update({stato:'annullato',condiviso:false}).eq('id',c.id);if(error)return toast(error.message,'err');dirty=false;await loadContr();ccur=null;location.hash='contratti'};
+}
+function contrCheck(c){const k=c.cliente,miss=[];if(!k.ragione)miss.push('nome dell\'attività');if(!k.referente)miss.push('chi firma');if(!k.piva&&!k.cf)miss.push('partita IVA o codice fiscale del cliente');if(!c.dati.foro)miss.push('foro competente');if(!(c.dati.fornitore||S.studio).intestatario)miss.push('intestatario dello studio (Listino → Dati dello studio)');return miss}
+async function saveContr(){const c=ccur;if(!c.cliente.ragione)return toast('Scrivi almeno il nome dell\'attività','err');
+  const row={preventivo_id:c.preventivo_id,stato:c.stato,cliente:c.cliente,dati:c.dati,clausole:c.clausole,updated_at:new Date().toISOString()};
+  let res;if(c.id)res=await sb.from('contratti').update(row).eq('id',c.id).select().single();
+  else{const {data:num,error:e1}=await sb.rpc('contr_nuovo_numero');if(e1)return toast(e1.message,'err');res=await sb.from('contratti').insert({...row,numero:num,creato_da:user.email}).select().single()}
+  if(res.error)return toast('Non salvato: '+res.error.message,'err');ccur=clone(res.data);dirty=false;await loadContr();toast('Contratto '+ccur.numero+' salvato');history.replaceState(null,'','#contratto/'+ccur.id);vContratto(ccur.id)}
+function firmaFornitore(){
+  if(dirty)return toast('Prima salva le modifiche','err');
+  const miss=contrCheck(ccur);if(miss.length)return modal('Mancano dei dati',`<p>Prima di firmare completa: <b>${miss.map(esc).join(', ')}</b>.</p><div class="m-act"><span class="sp"></span><button class="btn pri" data-close>Ok</button></div>`);
+  modal('Firma come fornitore',`<form id="ffF" style="display:grid;gap:10px"><label>Nome di chi firma<input id="ffN" required value="${esc(ccur.dati.fornitore?.intestatario||me.nome||'')}"></label>
+    <div class="padbox"><canvas id="ffC"></canvas><button type="button" class="btn sm ghost" id="ffX">Cancella</button></div><p class="muted" style="margin:0;font-size:12.5px">Firma con il dito o con il mouse nel riquadro.</p>
+    <div class="m-act"><span class="sp"></span><button class="btn pri" type="submit">Firma</button></div></form>`);
+  const P=CD.pad($('#ffC'));$('#ffX').onclick=()=>P.clear();
+  $('#ffF').onsubmit=async e=>{e.preventDefault();if(P.empty())return toast('Disegna la firma','err');
+    const f={nome:$('#ffN').value.trim(),firma:P.png(),quando:new Date().toISOString(),da:user.email};
+    const {data,error}=await sb.from('contratti').update({firma_fornitore:f,updated_at:new Date().toISOString()}).eq('id',ccur.id).select().single();if(error)return toast(error.message,'err');
+    ccur=clone(data);await loadContr();closeModal();toast('Firmato');vContratto(ccur.id)};
+}
+async function shareContr(){
+  if(dirty)return toast('Prima salva le modifiche','err');
+  const miss=contrCheck(ccur);if(miss.length)return modal('Mancano dei dati',`<p>Prima di mandarlo completa: <b>${miss.map(esc).join(', ')}</b>.</p><div class="m-act"><span class="sp"></span><button class="btn pri" data-close>Ok</button></div>`);
+  if(!ccur.firma_fornitore&&!confirm('Non hai ancora firmato come fornitore. Mandarlo lo stesso?'))return;
+  if(!ccur.condiviso||ccur.stato==='bozza'){const {data,error}=await sb.from('contratti').update({condiviso:true,stato:'inviato'}).eq('id',ccur.id).select().single();if(error)return toast(error.message,'err');ccur=clone(data);await loadContr()}
+  const url=new URL('firma.html?t='+ccur.token,location.href).href,k=ccur.cliente;
+  const txt=`Ciao${k.referente?' '+k.referente.split(' ')[0]:''}! Ecco il contratto per ${k.ragione}: lo leggi e lo firmi dal telefono con il dito, in un minuto.\n${url}`;
+  const wa='https://wa.me/'+String(k.telefono||'').replace(/\D/g,'').replace(/^(3\d{8,9})$/,'39$1')+'?text='+encodeURIComponent(txt);
+  modal('Link per la firma',`<p class="muted" style="margin-top:0">Il cliente legge il contratto, approva le clausole con * e firma sullo schermo. Quando firma, qui lo stato diventa «Firmato».</p><div class="code">${esc(url)}</div>
+    <div class="m-act"><button class="btn" id="ksC">Copia link</button><a class="btn" target="_blank" rel="noopener" href="${esc(url)}">Apri</a><a class="btn pri" target="_blank" rel="noopener" href="${esc(wa)}">Manda su WhatsApp</a></div>`);
+  $('#ksC').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copiato'));vContratto(ccur.id);setTimeout(()=>{},0)
 }
 
 /* ---------- utilità ---------- */
