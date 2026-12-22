@@ -70,17 +70,23 @@ function fatal(msg,canOut){$('#app').hidden=true;$('#login').hidden=false;
 }
 function showLogin(linkErr){
   $('#login').hidden=false;$('#app').hidden=true;
-  const m=$('#loginMsg'),f=$('#loginForm'),btn=f.querySelector('button[type=submit]'),inp=$('#loginEmail');
+  const m=$('#loginMsg'),f=$('#loginForm'),go=$('#loginGo'),lk=$('#loginLink'),inp=$('#loginEmail'),pw=$('#loginPass');
   try{inp.value=localStorage.getItem('auvryz-desk-email')||''}catch{}
-  if(linkErr){m.className='login-msg err';m.textContent=/expired|scadut|invalid/i.test(linkErr)?'Il link è scaduto o è già stato usato. Chiedine uno nuovo qui sotto.':'Il link non ha funzionato ('+linkErr+'). Chiedine uno nuovo qui sotto.'}
+  const say=(cls,html)=>{m.className='login-msg '+cls;m.innerHTML=html};
+  if(linkErr)say('err',/expired|scadut|invalid/i.test(linkErr)?'Questo link è scaduto o è già stato usato (ogni link vale una volta sola). Entra con la password o chiedine uno nuovo.':'Il link non ha funzionato. Entra con la password o chiedine uno nuovo.');
+  const em=()=>{const v=inp.value.trim().toLowerCase();if(!inp.checkValidity()||!v){inp.reportValidity();return null}try{localStorage.setItem('auvryz-desk-email',v)}catch{}return v};
+  f.addEventListener('submit',async e=>{e.preventDefault();const email=em();if(!email)return;
+    if(!pw.value){pw.focus();say('','Scrivi la password, oppure tocca <b>Mandami il link via email</b>.');return}
+    go.disabled=true;say('','Accesso in corso…');
+    try{await S.signInPassword(email,pw.value);location.reload()}
+    catch(err){go.disabled=false;const t=String(err.message||err);
+      say('err',/invalid login|credentials/i.test(t)?'Email o password sbagliate. Se non hai ancora una password, entra con il link via email e impostala in Impostazioni.':/not confirmed/i.test(t)?'Prima conferma l\'email con il link che ti abbiamo mandato.':'Accesso non riuscito: '+esc(t))}});
   let wait=0,timer=null;
-  const lock=s=>{wait=s;btn.disabled=true;clearInterval(timer);const tick=()=>{if(wait<=0){clearInterval(timer);btn.disabled=false;btn.textContent='Mandami di nuovo il link';return}btn.textContent='Puoi richiederlo tra '+wait+' s';wait--};tick();timer=setInterval(tick,1000)};
-  f.addEventListener('submit',async e=>{e.preventDefault();if(btn.disabled)return;const email=inp.value.trim().toLowerCase();
-    m.className='login-msg';m.textContent='Invio in corso…';btn.disabled=true;
-    try{await S.signIn(email);try{localStorage.setItem('auvryz-desk-email',email)}catch{}
-      m.className='login-msg ok';m.innerHTML='Fatto! Abbiamo mandato un link a <b>'+esc(email)+'</b>. Aprilo <b>da questo stesso dispositivo</b> per entrare. Se non lo trovi, guarda in Spam o Promozioni.';lock(60)}
-    catch(err){btn.disabled=false;const t=String(err.message||err);m.className='login-msg err';
-      m.textContent=/rate|seconds|too many/i.test(t)?'Hai chiesto troppi link di fila. Aspetta un minuto e riprova.':/invalid/i.test(t)?'Controlla che l\'email sia scritta bene.':'Non sono riuscito a mandare il link: '+t}});
+  const lock=s=>{wait=s;lk.disabled=true;clearInterval(timer);const tick=()=>{if(wait<=0){clearInterval(timer);lk.disabled=false;lk.textContent='Mandami di nuovo il link';return}lk.textContent='Nuovo link tra '+wait+' s';wait--};tick();timer=setInterval(tick,1000)};
+  lk.onclick=async()=>{const email=em();if(!email||lk.disabled)return;lk.disabled=true;say('','Invio in corso…');
+    try{await S.signIn(email);say('ok','Fatto! Abbiamo mandato un link a <b>'+esc(email)+'</b>. Toccalo una volta sola e, appena dentro, imposta una password in Impostazioni: così la prossima volta entri subito. Se non lo trovi guarda in Spam o Promozioni.');lock(60)}
+    catch(err){lk.disabled=false;const t=String(err.message||err);
+      say('err',/rate|too many|429/i.test(t)?'Il servizio email ha raggiunto il limite di invii per quest\'ora. Riprova più tardi, oppure entra con la password se l\'hai già impostata.':/invalid/i.test(t)?'Controlla che l\'email sia scritta bene.':'Non sono riuscito a mandare il link: '+esc(t))}};
 }
 
 /* ---------- nuovo locale (cloud, solo team Auvryz) ---------- */
@@ -614,6 +620,12 @@ function vSet(){
     <li>Strumenti dell'agente puntati a:<div class="code" style="margin-top:6px">${esc(fn)}</div></li></ol>
     ${S.mode==='cloud'?`<p style="margin-top:12px">Codice segreto del locale per l'agente: <span class="muted">visibile solo nel pannello Supabase (tabella desk_tenants, colonna ai_secret).</span></p>`:''}
   </div></div>
+  ${S.mode==='cloud'?`<div class="card"><div class="card-h"><h3>La tua password</h3></div><div class="card-b">
+    <p>Con una password entri subito, senza aspettare l'email. Almeno 8 caratteri.</p>
+    <form class="form" id="pwF" autocomplete="on"><input type="email" value="${esc(st.user?.email||'')}" autocomplete="username" hidden>
+    <label>Nuova password<input type="password" id="pw1" minlength="8" required autocomplete="new-password"></label>
+    <label>Ripeti la password<input type="password" id="pw2" minlength="8" required autocomplete="new-password"></label>
+    <div class="full m-act"><span class="sp"></span><button class="btn pri" type="submit">Salva password</button></div></form></div></div>`:''}
   ${S.mode==='cloud'?`<div class="card"><div class="card-h"><h3>Persone con accesso</h3></div><div class="card-b">
     <p>Chi è in questa lista entra nel portale con la sua email (riceve un link, niente password). Il titolare può aggiungere e togliere persone.</p>
     <div class="ed-list" id="mList"><p class="muted">Carico…</p></div>
@@ -648,6 +660,10 @@ function vSet(){
   if($('#calCopy'))$('#calCopy').onclick=()=>copy(calUrl(t));
   if($('#calDl'))$('#calDl').onclick=()=>{const now=new Date(),to=addDays(now,56);downloadIcs(D('bookings').filter(b=>new Date(b.start)>=addDays(now,-1)&&new Date(b.start)<=to&&b.status!=='annullata'),'calendario.ics')};
   $('#nSave').onclick=async()=>{st.tenant=await S.saveTenant({notify_customer:$('#nCust').checked,notify_owner:$('#nOwn').value.trim()||null,auto_print_bookings:$('#nPrB').checked});toast('ok','Avvisi salvati')};
+  if($('#pwF'))$('#pwF').addEventListener('submit',async e=>{e.preventDefault();const a=$('#pw1').value,b=$('#pw2').value;
+    if(a!==b){alert('Le due password non sono uguali.');return}
+    try{await S.setPassword(a);$('#pw1').value=$('#pw2').value='';toast('ok','Password salvata','La prossima volta entri con email e password')}
+    catch(err){const t=String(err.message||err);alert(/weak|short|least/i.test(t)?'Password troppo semplice: usa almeno 8 caratteri con lettere e numeri.':/same/i.test(t)?'È uguale a quella di prima.':'Non salvata: '+t)}});
   if($('#mList')){const draw=async()=>{try{const L=await S.members();const me=(st.user?.email||'').toLowerCase();
       $('#mList').innerHTML=L.map(m=>`<div class="r mem"><span><b>${esc(m.email)}</b>${m.email===me?' <span class="muted">(tu)</span>':''}</span><span class="pill ${m.role==='owner'?'ok':''}">${m.role==='owner'?'Titolare':'Collaboratore'}</span>${m.email===me?'<span></span>':`<button class="btn sm ghost" data-rm="${esc(m.email)}" aria-label="Togli ${esc(m.email)}">×</button>`}</div>`).join('');
       $$('#mList [data-rm]').forEach(b=>b.onclick=async()=>{if(!confirmBox('Togliere l\'accesso a '+b.dataset.rm+'?'))return;try{await S.removeMember(b.dataset.rm);toast('ok','Accesso tolto');draw()}catch(e){alert(e.message||e)}})}

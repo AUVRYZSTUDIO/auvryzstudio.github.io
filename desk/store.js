@@ -66,6 +66,8 @@ const Cloud={
   },
   redirect(){return location.hostname.endsWith('github.io')?'https://auvryzstudio.github.io/desk/':location.origin+location.pathname},
   async signIn(email){const {error}=await this.sb.auth.signInWithOtp({email,options:{emailRedirectTo:this.redirect(),shouldCreateUser:true}});if(error)throw error},
+  async signInPassword(email,password){const {error}=await this.sb.auth.signInWithPassword({email,password});if(error)throw error},
+  async setPassword(password){const {error}=await this.sb.auth.updateUser({password});if(error)throw error},
   choose(id){try{localStorage.setItem(SEL,id)}catch{}},
   async createTenant(name,type,owner){const {data,error}=await this.sb.rpc('desk_crea_locale',{p_name:name,p_type:type,p_owner_email:owner||null});if(error)throw error;this.choose(data);return data},
   async members(){const {data,error}=await this.sb.from('desk_members').select('email,role,created_at').eq('tenant_id',this.tid).order('created_at');if(error)throw error;return data},
