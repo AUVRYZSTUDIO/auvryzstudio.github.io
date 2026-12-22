@@ -75,7 +75,7 @@ function editor(){
   const c=cur.cliente,o=cur.opzioni;
   $('#view').innerHTML=`<div class="head"><div><h1>${cur.numero?'Preventivo '+esc(cur.numero):'Nuovo preventivo'}</h1><p class="muted">${cur.id?'Ultima modifica '+fmtDate(cur.updated_at):'Scegli le voci: prezzi e tempi si calcolano da soli.'}</p></div>
     <div class="acts"><select id="eSt" aria-label="Stato">${Object.entries(STATI).map(([k,v])=>`<option value="${k}" ${cur.stato===k?'selected':''}>${v}</option>`).join('')}</select>
-    ${cur.id?'<button class="btn" id="eDup">Duplica</button>':''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
+    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
   <div class="ed">
    <div class="ed-l">
     <section class="card"><h2>1. Cliente</h2><div class="form">
@@ -134,6 +134,7 @@ function editor(){
     cur.righe.push({id:uid(),voce:'ai_canone',nome:`Assistente AI al telefono – fino a ${n} chiamate al mese`,desc:`Risponde 24 ore su 24, prenota e prende ordini. Circa ${r.minuti.toLocaleString('it-IT')} minuti di conversazione al mese inclusi.`,unita:'mese',qta:1,ore:null,prezzoFisso:pr,tipo:'mese',costo:r.costo});
     if(!cur.righe.some(x=>x.voce==='ai_setup'))addVoce('ai_setup');dirty=true;refresh();toast('Canone AI aggiunto')};
   $('#eSave').onclick=save;$('#ePrint').onclick=printDoc;$('#eShare').onclick=share;
+  if($('#eDel'))$('#eDel').onclick=async()=>{if(!confirm('Eliminare il preventivo '+cur.numero+'? Il link del cliente smette di funzionare.'))return;const {error}=await sb.from('preventivi').delete().eq('id',cur.id);if(error)return toast(error.message,'err');dirty=false;cur=null;await loadList();location.hash='elenco';toast('Preventivo eliminato')};
   if($('#eDup'))$('#eDup').onclick=()=>{const q=clone(cur);q.id=null;q.numero=null;q.stato='bozza';q.condiviso=false;delete q.token;cur=q;dirty=true;history.replaceState(null,'','#nuovo');editor();toast('Copia creata: ricordati di salvarla')};
   refresh();
 }
