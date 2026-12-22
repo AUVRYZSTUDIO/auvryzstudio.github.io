@@ -163,7 +163,7 @@ function render(){
       <button type="button" class="stbtn s${Math.max(0,k)}" data-act="next" ${k>=3?'disabled':''}>${k>=3?lbl[3]:k===0?'Segna: '+lbl[1]:'Segna: '+lbl[k+1]}</button></div>
       ${tr}
     </article>`}).join('')
-    :`<div class="empty"><h2>Ancora niente</h2><p>Gli ordini e le prenotazioni compaiono qui appena arrivano, senza ricaricare la pagina.<br>Prova a chiamare la pizzeria o a ordinare dal sito in un'altra scheda.</p><a href="index.html#chiama" target="_blank" rel="noopener">Prova la telefonata</a></div>`;
+    :`<div class="empty"><h2>Ancora niente</h2><p>Gli ordini e le prenotazioni compaiono qui appena arrivano, senza ricaricare la pagina.<br>Ordina dal sito della pizzeria in un'altra scheda e guarda l'ordine comparire qui.</p><a href="index.html#menu" target="_blank" rel="noopener">Apri il sito della pizzeria</a></div>`;
   all.forEach(r=>seen.add(r.id));
   if(fresh)chime();
 }
