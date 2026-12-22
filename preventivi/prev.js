@@ -8,7 +8,9 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math
 const clone=o=>JSON.parse(JSON.stringify(o));
 const STATI={bozza:'Bozza',inviato:'Inviato',accettato:'Accettato',rifiutato:'Rifiutato'};
 const SETTORI=['Parrucchiere','Centro estetico','Barbiere','Ristorante','Pizzeria','Bar','Negozio','Negozio di telefonia','Gioielleria','Palestra','Officina','Altro'];
-let sb,user,S=clone(window.PREV_DEFAULT),list=[],cur=null,dirty=false;
+let sb,user,me={ruolo:'admin',provvigione:0},S=clone(window.PREV_DEFAULT),list=[],cur=null,dirty=false;
+const isAdmin=()=>me.ruolo==='admin';
+const DESK_TIPI={parrucchiere:'Parrucchiere',estetista:'Centro estetico',barbiere:'Barbiere',ristorante:'Ristorante',pizzeria:'Pizzeria'};
 
 /* ---------- avvio ---------- */
 async function boot(){
@@ -18,7 +20,9 @@ async function boot(){
   user=session.user;
   const {data:team}=await sb.rpc('desk_sono_team');
   if(!team)return showLogin('Questo account non fa parte del team Auvryz.');
-  $('#login').hidden=true;$('#app').hidden=false;$('#who').innerHTML=`${esc(user.email)} · <button class="linkbtn" id="out">Esci</button>`;
+  try{const {data:io,error:eio}=await sb.rpc('team_io');if(!eio&&io)me=io}catch{}
+  $$('.only-admin').forEach(a=>a.hidden=!isAdmin());
+  $('#login').hidden=true;$('#app').hidden=false;$('#who').innerHTML=`${esc(me.nome||user.email)} · ${isAdmin()?'amministratore':'venditore'} · <button class="linkbtn" id="out">Esci</button>`;
   $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
   const {data:imp}=await sb.from('prev_impostazioni').select('data').eq('id',1).maybeSingle();
   if(imp&&imp.data&&imp.data.categorie)S=Object.assign(clone(window.PREV_DEFAULT),imp.data);
@@ -39,12 +43,14 @@ async function loadList(){const {data,error}=await sb.from('preventivi').select(
 
 /* ---------- navigazione ---------- */
 function route(){
+  closeModal();
   const h=(location.hash||'#elenco').slice(1);const [v,id]=h.split('/');
   if(dirty&&cur&&!(v==='modifica'&&id===cur.id)&&!(v==='nuovo'&&!cur.id)){if(!confirm('Ci sono modifiche non salvate. Uscire lo stesso?')){history.replaceState(null,'',cur.id?'#modifica/'+cur.id:'#nuovo');return}dirty=false}
   $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v||(v==='modifica'&&a.dataset.v==='nuovo')));
   if(v==='nuovo'){if(!cur||cur.id||!dirty)cur=newQuote();editor()}
   else if(v==='modifica'){const q=list.find(x=>x.id===id);if(!q){location.hash='elenco';return}if(!cur||cur.id!==id){cur=clone(q)}editor()}
   else if(v==='listino')vListino();
+  else if(v==='admin'&&isAdmin())vAdmin();
   else vElenco();
   scrollTo(0,0);
 }
@@ -56,8 +62,8 @@ function vElenco(){
   const draw=()=>{const L=list.filter(p=>(!f.stato||p.stato===f.stato)&&(!f.q||JSON.stringify(p.cliente).toLowerCase().includes(f.q)||String(p.numero).includes(f.q)));
     const acc=list.filter(p=>p.stato==='accettato');
     $('#kpi').innerHTML=`<div><span>Preventivi</span><b>${list.length}</b></div><div><span>In attesa</span><b>${list.filter(p=>p.stato==='inviato').length}</b></div><div><span>Accettati</span><b>${acc.length}</b></div><div><span>Incasso accettati</span><b>${eur(acc.reduce((a,p)=>a+(+p.totali?.una||0),0))}</b><small>+ ${eur(acc.reduce((a,p)=>a+(+p.totali?.mese||0),0))} al mese</small></div>`;
-    $('#lst').innerHTML=L.length?L.map(p=>`<a class="row" href="#modifica/${p.id}"><span class="num">${esc(p.numero)}</span><span class="cl"><b>${esc(p.cliente?.attivita||'Senza nome')}</b><small>${esc([p.cliente?.settore,p.cliente?.citta].filter(Boolean).join(' · '))} · ${fmtDate(p.created_at)}</small></span><span class="tot"><b>${eur(p.totali?.una||0)}</b>${p.totali?.mese?`<small>+ ${eur(p.totali.mese)}/mese</small>`:''}</span><span class="st st-${p.stato}">${STATI[p.stato]}</span></a>`).join(''):`<div class="empty"><p>${list.length?'Nessun preventivo con questi filtri.':'Ancora nessun preventivo.'}</p><a class="btn pri" href="#nuovo">Fai il primo preventivo</a></div>`};
-  $('#view').innerHTML=`<div class="head"><div><h1>Preventivi</h1><p class="muted">Tutti i preventivi del team, salvati online.</p></div><a class="btn pri" href="#nuovo">+ Nuovo preventivo</a></div>
+    $('#lst').innerHTML=L.length?L.map(p=>`<a class="row" href="#modifica/${p.id}"><span class="num">${esc(p.numero)}</span><span class="cl"><b>${esc(p.cliente?.attivita||'Senza nome')}</b><small>${esc([p.cliente?.settore,p.cliente?.citta].filter(Boolean).join(' · '))} · ${fmtDate(p.created_at)}${isAdmin()&&p.creato_da&&p.creato_da!==user.email?' · di '+esc(p.creato_da.split('@')[0]):''}</small></span><span class="tot"><b>${eur(p.totali?.una||0)}</b>${p.totali?.mese?`<small>+ ${eur(p.totali.mese)}/mese</small>`:''}</span><span class="st st-${p.stato}">${STATI[p.stato]}</span></a>`).join(''):`<div class="empty"><p>${list.length?'Nessun preventivo con questi filtri.':'Ancora nessun preventivo.'}</p><a class="btn pri" href="#nuovo">Fai il primo preventivo</a></div>`};
+  $('#view').innerHTML=`<div class="head"><div><h1>Preventivi</h1><p class="muted">${isAdmin()?'Tutti i preventivi del team, salvati online.':'I tuoi preventivi, salvati online.'}</p></div><a class="btn pri" href="#nuovo">+ Nuovo preventivo</a></div>
     <div class="kpi" id="kpi"></div>
     <div class="filters"><input type="search" id="fq" placeholder="Cerca per nome, città o numero" aria-label="Cerca"><select id="fs" aria-label="Stato"><option value="">Tutti gli stati</option>${Object.entries(STATI).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
     <div class="list" id="lst"></div>`;
@@ -75,7 +81,7 @@ function editor(){
   const c=cur.cliente,o=cur.opzioni;
   $('#view').innerHTML=`<div class="head"><div><h1>${cur.numero?'Preventivo '+esc(cur.numero):'Nuovo preventivo'}</h1><p class="muted">${cur.id?'Ultima modifica '+fmtDate(cur.updated_at):'Scegli le voci: prezzi e tempi si calcolano da soli.'}</p></div>
     <div class="acts"><select id="eSt" aria-label="Stato">${Object.entries(STATI).map(([k,v])=>`<option value="${k}" ${cur.stato===k?'selected':''}>${v}</option>`).join('')}</select>
-    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
+    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eDesk">${cur.opzioni.desk_tenant?'Attivato nel Desk ✓':'Attiva nel Desk'}</button>`:''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
   <div class="ed">
    <div class="ed-l">
     <section class="card"><h2>1. Cliente</h2><div class="form">
@@ -108,6 +114,8 @@ function editor(){
       <label>Sconto canoni mensili %<input type="number" id="oScM" min="0" max="100" value="${o.scontoMese||0}"></label>
       <label>Urgenza (aumento %)<input type="number" id="oUr" min="0" max="100" value="${o.urgenza||0}"></label>
       <label>Acconto %<input type="number" id="oAc" min="0" max="100" value="${o.acconto??S.acconto}"></label>
+      <label>Pagamento del lavoro<select id="oRa"><option value="1" ${(o.rate||1)==1?'selected':''}>Acconto + saldo</option>${[2,3,4,6].map(n=>`<option value="${n}" ${o.rate==n?'selected':''}>${n} rate mensili</option>`).join('')}</select></label>
+      <label>Prova gratuita dei canoni<select id="oPr">${[0,1,2,3].map(n=>`<option value="${n}" ${(o.prova||0)==n?'selected':''}>${n?n+(n===1?' mese':' mesi'):'Nessuna'}</option>`).join('')}</select></label>
       <label>Validità (giorni)<input type="number" id="oVa" min="1" value="${o.validita??S.validita}"></label>
       <label>IVA % <small>(0 = non indicata)</small><input type="number" id="oIva" min="0" max="30" value="${o.iva??S.iva}"></label>
       <label class="full">Frase iniziale<textarea id="oIn" rows="2">${esc(o.intro||'')}</textarea></label>
@@ -120,7 +128,7 @@ function editor(){
   </div>`;
   const bind=(sel,fn)=>{const el=$(sel);el.addEventListener('input',()=>{fn(el.value);dirty=true;refresh()})};
   bind('#cA',v=>c.attivita=v);bind('#cS',v=>c.settore=v);bind('#cR',v=>c.referente=v);bind('#cC',v=>c.citta=v);bind('#cT',v=>c.telefono=v);bind('#cE',v=>c.email=v);
-  bind('#oSc',v=>o.sconto=+v);bind('#oScM',v=>o.scontoMese=+v);bind('#oUr',v=>o.urgenza=+v);bind('#oAc',v=>o.acconto=+v);bind('#oVa',v=>o.validita=+v);bind('#oIva',v=>o.iva=+v);bind('#oIn',v=>o.intro=v);bind('#oNo',v=>cur.note=v);
+  bind('#oSc',v=>o.sconto=+v);bind('#oRa',v=>o.rate=+v);bind('#oPr',v=>o.prova=+v);bind('#oScM',v=>o.scontoMese=+v);bind('#oUr',v=>o.urgenza=+v);bind('#oAc',v=>o.acconto=+v);bind('#oVa',v=>o.validita=+v);bind('#oIva',v=>o.iva=+v);bind('#oIn',v=>o.intro=v);bind('#oNo',v=>cur.note=v);
   $('#eSt').onchange=e=>{cur.stato=e.target.value;dirty=true};
   $$('[data-pk]').forEach(b=>b.onclick=()=>{const p=S.pacchetti.find(x=>x.id===b.dataset.pk);p.voci.forEach(id=>{if(!cur.righe.some(r=>r.voce===id))addVoce(id)});dirty=true;refresh();toast('Aggiunto: '+p.nome)});
   $$('[data-add]').forEach(b=>b.onclick=()=>{addVoce(b.dataset.add);dirty=true;refresh();b.classList.add('done');setTimeout(()=>b.classList.remove('done'),600)});
@@ -133,6 +141,7 @@ function editor(){
   $('#aiAdd').onclick=()=>{const {n,d,r,pr}=aiCalc();cur.righe=cur.righe.filter(x=>x.voce!=='ai_canone');
     cur.righe.push({id:uid(),voce:'ai_canone',nome:`Assistente AI al telefono – fino a ${n} chiamate al mese`,desc:`Risponde 24 ore su 24, prenota e prende ordini. Circa ${r.minuti.toLocaleString('it-IT')} minuti di conversazione al mese inclusi.`,unita:'mese',qta:1,ore:null,prezzoFisso:pr,tipo:'mese',costo:r.costo});
     if(!cur.righe.some(x=>x.voce==='ai_setup'))addVoce('ai_setup');dirty=true;refresh();toast('Canone AI aggiunto')};
+  if($('#eDesk'))$('#eDesk').onclick=attivaDesk;
   $('#eSave').onclick=save;$('#ePrint').onclick=printDoc;$('#eShare').onclick=share;
   if($('#eDel'))$('#eDel').onclick=async()=>{if(!confirm('Eliminare il preventivo '+cur.numero+'? Il link del cliente smette di funzionare.'))return;const {error}=await sb.from('preventivi').delete().eq('id',cur.id);if(error)return toast(error.message,'err');dirty=false;cur=null;await loadList();location.hash='elenco';toast('Preventivo eliminato')};
   if($('#eDup'))$('#eDup').onclick=()=>{const q=clone(cur);q.id=null;q.numero=null;q.stato='bozza';q.condiviso=false;delete q.token;cur=q;dirty=true;history.replaceState(null,'','#nuovo');editor();toast('Copia creata: ricordati di salvarla')};
@@ -194,7 +203,7 @@ async function share(){
 /* ---------- listino e tempario ---------- */
 function vListino(){
   const L=clone(S);
-  const draw=()=>{$('#view').innerHTML=`<div class="head"><div><h1>Listino e tempario</h1><p class="muted">Ore previste per ogni lavoro e prezzi fissi dei canoni. Vale per i preventivi nuovi; quelli già fatti non cambiano.</p></div><div class="acts"><button class="btn" id="lReset">Ripristina valori iniziali</button><button class="btn pri" id="lSave">Salva listino</button></div></div>
+  const draw=()=>{$('#view').innerHTML=`<div class="head"><div><h1>Listino e tempario</h1><p class="muted">Ore previste per ogni lavoro e prezzi fissi dei canoni. Vale per i preventivi nuovi; quelli già fatti non cambiano.</p></div><div class="acts">${isAdmin()?'<button class="btn" id="lReset">Ripristina valori iniziali</button><button class="btn pri" id="lSave">Salva listino</button>':'<span class="muted">Solo un amministratore può modificarlo</span>'}</div></div>
     <section class="card"><h2>Regole generali</h2><div class="form f4">
       <label>Tariffa oraria (€)<input type="number" min="0" data-g="tariffa" value="${L.tariffa}"></label>
       <label>Ore di lavoro al giorno<input type="number" min="1" data-g="orePerGiorno" value="${L.orePerGiorno}"></label>
@@ -211,6 +220,9 @@ function vListino(){
     <section class="card"><h2>Dati dello studio sul preventivo</h2><div class="form">
       <label>Nome<input data-s="nome" value="${esc(L.studio.nome)}"></label><label>Sito<input data-s="sito" value="${esc(L.studio.sito)}"></label>
       <label>Email<input data-s="email" value="${esc(L.studio.email)}"></label><label>Telefono<input data-s="telefono" value="${esc(L.studio.telefono||'')}"></label>
+      <label>Intestatario (nome e cognome o ditta)<input data-s="intestatario" value="${esc(L.studio.intestatario||'')}" placeholder="Chi firma ricevute e fatture"></label><label>Codice fiscale o P.IVA<input data-s="cf" value="${esc(L.studio.cf||'')}"></label>
+      <label class="full">Indirizzo<input data-s="indirizzo" value="${esc(L.studio.indirizzo||'')}"></label>
+      <label class="full">Come pagare (si vede sul preventivo)<input data-s="pagamenti" value="${esc(L.studio.pagamenti||'')}" placeholder="Es. Bonifico su IBAN IT00…, carta o PayPal"></label>
       <label class="full">Frase in fondo al preventivo<textarea data-s="nota" rows="2">${esc(L.studio.nota)}</textarea></label></div></section>
     ${L.categorie.map((c,ci)=>`<section class="card"><h2>${esc(c.nome)}</h2><div class="lt"><div class="lh"><span>Voce e descrizione</span><span>Unità</span><span>Ore</span><span>Prezzo fisso</span><span>Tipo</span><span>Prezzo</span><span></span></div>${c.voci.map((v,vi)=>`<div class="lr" data-c="${ci}" data-i="${vi}">
       <div class="rn"><input value="${esc(v.nome)}" data-v="nome" aria-label="Nome"><textarea rows="1" data-v="desc" aria-label="Descrizione">${esc(v.desc)}</textarea></div>
@@ -220,6 +232,7 @@ function vListino(){
       <select data-v="tipo" aria-label="Tipo"><option value="una" ${v.tipo==='una'?'selected':''}>una volta</option><option value="mese" ${v.tipo==='mese'?'selected':''}>al mese</option><option value="anno" ${v.tipo==='anno'?'selected':''}>all'anno</option></select>
       <span class="vp">${v.prezzo!=null&&v.prezzo!==''?eur(v.prezzo):eur(unitPrice({ore:v.ore},L))}</span>
       <button class="btn sm ghost" data-vdel aria-label="Elimina voce">×</button></div>`).join('')}</div><button class="btn sm ghost" data-vadd="${ci}">+ Aggiungi voce</button></section>`).join('')}`;
+    if(!isAdmin()){$$('#view input,#view textarea,#view select,#view [data-vdel],#view [data-vadd]').forEach(i=>i.disabled=true);return}
     $$('[data-g]').forEach(i=>i.onchange=()=>{L[i.dataset.g]=+i.value;draw()});
     $$('[data-a]').forEach(i=>i.onchange=()=>{L.ai[i.dataset.a]=+i.value});
     $$('[data-s]').forEach(i=>i.onchange=()=>{L.studio[i.dataset.s]=i.value});
@@ -230,6 +243,70 @@ function vListino(){
     $('#lReset').onclick=()=>{if(confirm('Rimettere tutti i valori iniziali? Le tue modifiche al listino si perdono quando salvi.')){Object.assign(L,clone(window.PREV_DEFAULT));draw()}};
     $('#lSave').onclick=async()=>{const {error}=await sb.from('prev_impostazioni').upsert({id:1,data:L,updated_at:new Date().toISOString(),updated_by:user.email});if(error)return toast('Non salvato: '+error.message,'err');S=clone(L);toast('Listino salvato')};
   };draw();
+}
+
+
+/* ---------- attiva il cliente nel Desk ---------- */
+const genPass=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';const a=new Uint32Array(10);crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join('').replace(/^(.{5})/,'$1-')};
+function guessTipo(settore){const t=String(settore||'').toLowerCase();if(/pizz/.test(t))return'pizzeria';if(/ristor|osteria|trattoria|bar/.test(t))return'ristorante';if(/barb/.test(t))return'barbiere';if(/estet|beauty|nail|unghie/.test(t))return'estetista';return'parrucchiere'}
+function credBox(title,txt){modal(title,`<p class="muted" style="margin-top:0">Manda questi dati alla persona, su WhatsApp o di persona. La password non si potrà più rivedere: se la perde, ne crei una nuova.</p><div class="code" style="white-space:pre-wrap">${esc(txt)}</div>
+  <div class="m-act"><button class="btn" id="cbC">Copia</button><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Manda su WhatsApp</a><span class="sp"></span><button class="btn ghost" data-close>Fatto</button></div>`);
+  $('#cbC').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('Copiato'))}
+function attivaDesk(){
+  if(cur.opzioni.desk_tenant){toast('Questo cliente è già attivo nel Desk');window.open('../desk/#team','_blank');return}
+  const c=cur.cliente;
+  modal('Attiva nel Desk',`<form class="form" id="adF"><label class="full">Nome del locale<input id="adN" required value="${esc(c.attivita||'')}"></label>
+    <label>Tipo di locale<select id="adT">${Object.entries(DESK_TIPI).map(([k,v])=>`<option value="${k}" ${guessTipo(c.settore)===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label>Email del titolare<input type="email" id="adE" required value="${esc(c.email||'')}"></label>
+    <label class="full">Password provvisoria<input id="adP" minlength="8" required value="${genPass()}"></label>
+    <p class="msg err full" id="adErr" role="alert"></p>
+    <div class="full m-act"><span class="sp"></span><button class="btn pri" type="submit">Crea il locale</button></div></form>`);
+  $('#adF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#adErr').textContent='';
+    try{const {data:tid,error:e1}=await sb.rpc('desk_crea_locale',{p_name:$('#adN').value.trim(),p_type:$('#adT').value,p_owner_email:null});if(e1)throw e1;
+      const em=$('#adE').value.trim().toLowerCase(),pw=$('#adP').value.trim();
+      const {error:e2}=await sb.rpc('desk_imposta_accesso',{p_tenant:tid,p_email:em,p_password:pw,p_role:'owner'});if(e2)throw e2;
+      cur.opzioni.desk_tenant=tid;await sb.from('preventivi').update({opzioni:cur.opzioni}).eq('id',cur.id);await loadList();
+      credBox('Locale creato nel Desk',`Accesso ad Auvryz Desk – ${$('#adN').value.trim()}\nIndirizzo: https://auvryzstudio.github.io/desk/\nEmail: ${em}\nPassword provvisoria: ${pw}\nAl primo accesso ti chiederà di sceglierne una tua.`);
+      editor()}
+    catch(err){b.disabled=false;$('#adErr').textContent=err.message||String(err)}};
+}
+
+/* ---------- admin: collaboratori ---------- */
+async function vAdmin(){
+  $('#view').innerHTML='<div class="head"><div><h1>Collaboratori</h1><p class="muted">Chi può fare preventivi, con quale ruolo e quanto ha venduto.</p></div><button class="btn pri" id="aNew">+ Aggiungi collaboratore</button></div><div class="card"><p class="muted">Carico…</p></div>';
+  $('#aNew').onclick=()=>editColl(null);
+  const {data:L,error}=await sb.rpc('team_lista');
+  if(error){$('#view .card').innerHTML='<p>Non riesco a leggere i collaboratori: '+esc(error.message)+'</p><p class="muted">Se hai appena aggiornato il database, ricarica la pagina.</p>';return}
+  const tot=L.reduce((a,x)=>({inc:a.inc+(+x.incasso||0),can:a.can+(+x.canoni||0),prov:a.prov+(+x.incasso||0)*(+x.provvigione||0)/100}),{inc:0,can:0,prov:0});
+  $('#view').innerHTML=`<div class="head"><div><h1>Collaboratori</h1><p class="muted">Chi può fare preventivi, con quale ruolo e quanto ha venduto.</p></div><button class="btn pri" id="aNew">+ Aggiungi collaboratore</button></div>
+   <div class="kpi"><div><span>Collaboratori attivi</span><b>${L.filter(x=>x.attivo).length}</b></div><div><span>Venduto (una tantum)</span><b>${eur(tot.inc)}</b></div><div><span>Canoni venduti</span><b>${eur(tot.can)}</b><small>al mese</small></div><div><span>Provvigioni maturate</span><b>${eur(tot.prov)}</b><small>sul lavoro una tantum</small></div></div>
+   <div class="list">${L.map(x=>`<div class="row coll ${x.attivo?'':'off'}"><span class="cl"><b>${esc(x.nome||x.email.split('@')[0])}</b><small>${esc(x.email)}${x.ultimo_accesso?' · ultimo accesso '+fmtDate(x.ultimo_accesso):' · mai entrato'}</small></span>
+     <span class="st ${x.ruolo==='admin'?'st-accettato':''}">${x.ruolo==='admin'?'Amministratore':'Venditore'}${x.attivo?'':' · sospeso'}</span>
+     <span class="tot"><b>${x.accettati}/${x.preventivi}</b><small>accettati</small></span>
+     <span class="tot"><b>${eur(x.incasso)}</b><small>+ ${eur(x.canoni)}/mese</small></span>
+     <span class="tot"><b>${eur((+x.incasso||0)*(+x.provvigione||0)/100)}</b><small>provvigione ${x.provvigione}%</small></span>
+     <span class="ra"><button class="btn sm" data-ed="${esc(x.email)}">Modifica</button>${x.email===user.email?'':`<button class="btn sm ghost" data-pw="${esc(x.email)}">Nuova password</button>`}</span></div>`).join('')}</div>
+   <div class="card" style="margin-top:14px"><h2>Ruoli</h2><p class="muted" style="margin:0"><b>Amministratore</b>: vede tutti i preventivi, cambia il listino e gestisce i collaboratori. <b>Venditore</b>: vede e fa solo i suoi preventivi, usa il listino senza poterlo cambiare. Un collaboratore sospeso non può più entrare, ma i suoi preventivi restano.</p></div>`;
+  $('#aNew').onclick=()=>editColl(null);
+  $$('[data-ed]').forEach(b=>b.onclick=()=>editColl(L.find(x=>x.email===b.dataset.ed)));
+  $$('[data-pw]').forEach(b=>b.onclick=async()=>{const x=L.find(y=>y.email===b.dataset.pw),pw=genPass();if(!confirm('Creare una password provvisoria nuova per '+x.email+'?'))return;
+    const {error}=await sb.rpc('team_salva',{p_email:x.email,p_nome:x.nome,p_ruolo:x.ruolo,p_provvigione:x.provvigione,p_attivo:x.attivo,p_password:pw});if(error)return toast(error.message,'err');credBox('Nuova password',credTeam(x.email,pw))});
+}
+const credTeam=(em,pw)=>`Accesso Auvryz Studio\nPreventivi: https://auvryzstudio.github.io/preventivi/\nDesk: https://auvryzstudio.github.io/desk/\nEmail: ${em}\nPassword provvisoria: ${pw}\nAl primo accesso dal Desk ti chiederà di sceglierne una tua. Il manuale te lo mandiamo a parte.`;
+function editColl(x){
+  const n=!x;x=x||{email:'',nome:'',ruolo:'venditore',provvigione:10,attivo:true};
+  modal(n?'Nuovo collaboratore':'Modifica '+(x.nome||x.email),`<form class="form" id="cF"><label>Nome<input id="cN" value="${esc(x.nome||'')}" placeholder="Nome e cognome"></label>
+    <label>Email<input type="email" id="cE" required value="${esc(x.email)}" ${n?'':'readonly'}></label>
+    <label>Ruolo<select id="cR"><option value="venditore" ${x.ruolo==='venditore'?'selected':''}>Venditore</option><option value="admin" ${x.ruolo==='admin'?'selected':''}>Amministratore</option></select></label>
+    <label>Provvigione % sul lavoro venduto<input type="number" id="cP" min="0" max="100" step="0.5" value="${x.provvigione}"></label>
+    ${n?`<label class="full">Password provvisoria<input id="cW" minlength="8" required value="${genPass()}"></label>`:`<label class="chk full"><input type="checkbox" id="cA" ${x.attivo?'checked':''} style="width:auto;min-height:0"> Attivo (se lo togli non può più entrare)</label>`}
+    <p class="msg err full" id="cErr" role="alert"></p>
+    <div class="full m-act">${n||x.email===user.email?'':'<button class="btn ghost" type="button" id="cDel">Togli dal team</button>'}<span class="sp"></span><button class="btn pri" type="submit">${n?'Aggiungi':'Salva'}</button></div></form>`);
+  $('#cF').onsubmit=async e=>{e.preventDefault();const em=$('#cE').value.trim().toLowerCase(),pw=n?$('#cW').value.trim():null;
+    const {error}=await sb.rpc('team_salva',{p_email:em,p_nome:$('#cN').value.trim(),p_ruolo:$('#cR').value,p_provvigione:+$('#cP').value||0,p_attivo:n?true:$('#cA').checked,p_password:pw});
+    if(error){$('#cErr').textContent=error.message;return}
+    if(n)credBox('Collaboratore aggiunto',credTeam(em,pw));else{closeModal();toast('Salvato')}vAdmin()};
+  if($('#cDel'))$('#cDel').onclick=async()=>{if(!confirm('Togliere '+x.email+' dal team? Non potrà più fare preventivi. I suoi preventivi restano.'))return;const {error}=await sb.rpc('team_togli',{p_email:x.email});if(error)return toast(error.message,'err');closeModal();toast('Tolto dal team');vAdmin()};
 }
 
 /* ---------- utilità ---------- */

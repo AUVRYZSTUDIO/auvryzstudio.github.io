@@ -154,3 +154,11 @@ label small{font-weight:500;color:var(--mute)}
 }
 .ed-r{align-self:stretch}
 @media (max-width:700px){.bar{position:static}}
+
+.pd-f small{display:block;margin-top:6px;color:#6f7682;font-size:11.5px}.pd-f a{color:inherit}
+
+.row.coll{grid-template-columns:minmax(0,1.4fr) auto 90px 130px 130px auto}
+.row.coll.off{opacity:.55}
+.row .ra{display:flex;gap:6px;justify-content:flex-end}
+.chk{display:flex;align-items:center;gap:8px}
+@media (max-width:900px){.row.coll{grid-template-columns:1fr 1fr}.row.coll .ra{grid-column:1/-1;justify-content:flex-start}}

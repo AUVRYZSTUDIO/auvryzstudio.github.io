@@ -26,7 +26,8 @@ const draw=()=>{
 draw();
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='modal')$('#modal').hidden=true});
 $('#accF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
-  const {data:ok,error}=await sb.rpc('prev_accetta',{p_token:tok,p_nome:$('#accN').value.trim()});
+  let {data:ok,error}=await sb.rpc('prev_accetta',{p_token:tok,p_nome:$('#accN').value.trim(),p_condizioni:'condizioni 1.0'});
+  if(error&&/function|schema/i.test(error.message||''))({data:ok,error}=await sb.rpc('prev_accetta',{p_token:tok,p_nome:$('#accN').value.trim()}));
   if(error||!ok){b.disabled=false;alert('Non è andato a buon fine. Riprova o scrivici su WhatsApp.');return}
   q.stato='accettato';data.opzioni=Object.assign(data.opzioni||{},{accettato_da:$('#accN').value.trim()});$('#modal').hidden=true;draw()};
 })();

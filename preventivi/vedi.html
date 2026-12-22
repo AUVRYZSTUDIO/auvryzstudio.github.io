@@ -9,7 +9,7 @@
 <title>Preventivo · Auvryz Studio</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="prev.css?v=1">
+<link rel="stylesheet" href="prev.css?v=2">
 <style>
 body{background:#e9eaee}
 .vw{max-width:860px;margin:0 auto;padding:24px 14px 120px}
@@ -26,10 +26,11 @@ body{background:#e9eaee}
 <div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mT"><header><h2 id="mT">Accetti il preventivo?</h2><button class="x" type="button" data-close aria-label="Chiudi">×</button></header>
   <form id="accF" style="display:grid;gap:12px"><p class="muted" style="margin:0">Scrivi il tuo nome: ti contattiamo noi per preparare la demo. Non paghi niente finché non la vedi e ti piace.</p>
   <label>Nome e cognome<input id="accN" required maxlength="80" autocomplete="name"></label>
+  <label class="chk" style="font-weight:500;align-items:flex-start"><input type="checkbox" id="accC" required style="width:auto;min-height:0;margin-top:3px"> <span>Ho letto e accetto le <a href="../condizioni.html" target="_blank" rel="noopener">Condizioni generali di servizio</a> e, per Desk e assistente AI, l'<a href="../dati-clienti.html" target="_blank" rel="noopener">Accordo sul trattamento dei dati</a>.</span></label>
   <div class="m-act"><span class="sp"></span><button class="btn pri" type="submit">Accetto</button></div></form></div></div>
 <script src="../assets/vendor/supabase.js"></script>
 <script src="../config.js"></script>
-<script src="doc.js?v=1"></script>
-<script src="vedi.js?v=1"></script>
+<script src="doc.js?v=2"></script>
+<script src="vedi.js?v=2"></script>
 </body>
 </html>
