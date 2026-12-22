@@ -97,3 +97,4 @@ const Cloud={
 const online=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!new URLSearchParams(location.search).has('locale'));
 window.DeskStore=Object.assign(online?Cloud:Local,{uid,TABLES,on(f){listeners.add(f);return()=>listeners.delete(f)}});
 })();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

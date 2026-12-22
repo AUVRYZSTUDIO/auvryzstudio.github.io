@@ -418,5 +418,6 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
 
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 boot().catch(e=>{console.error(e);document.body.innerHTML='<p style="padding:30px">Non riesco a collegarmi. Ricarica la pagina.</p>'});
 })();
