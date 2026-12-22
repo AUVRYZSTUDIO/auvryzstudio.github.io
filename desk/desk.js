@@ -24,10 +24,11 @@ const byId=(t,id)=>D(t).find(x=>x.id===id);
 /* ---------- avvio ---------- */
 async function boot(){
   let r;
-  try{r=await S.init()}catch(e){console.error(e);return fatal('Non riesco a collegarmi al database. Controlla la connessione e riprova.')}
-  if(S.mode==='cloud'&&!r.user)return showLogin();
-  if(r.noAccess)return fatal('Questo account non è ancora collegato a nessun locale. Chiedi ad Auvryz Studio di aggiungerti.');
-  st.user=r.user;st.tenant=r.tenant;
+  try{r=await S.init()}catch(e){console.error(e);return fatal('Non riesco a collegarmi al database. Controlla la connessione e riprova.',true)}
+  if(S.mode==='cloud'&&!r.user)return showLogin(r.linkErr);
+  st.user=r.user;
+  if(r.noAccess){if(r.isTeam)return cloudOnboarding(true);return fatal('L\'account '+(r.user.email||'')+' non è ancora collegato a nessun locale. Chiedi al titolare o ad Auvryz Studio di aggiungere questa email.',true)}
+  st.tenant=r.tenant;
   if(!st.tenant){await onboarding();return}
   await start();
 }
@@ -61,11 +62,55 @@ function onChange(table,kind,row){
 const mine=new Set();
 async function ins(t,row){const r=await S.insert(t,row);mine.add(r.id);return r}
 
-function fatal(msg){document.body.innerHTML='<div class="login"><div class="login-card"><div class="brand"><img src="../assets/emblem.jpg" alt="" width="40" height="40"><span>AUVRYZ<b>DESK</b></span></div><h2>Accesso non disponibile</h2><p>'+esc(msg)+'</p></div></div>'}
-function showLogin(){
-  $('#login').hidden=false;
-  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#loginMsg');m.textContent='Invio in corso…';
-    try{await S.signIn($('#loginEmail').value.trim());m.textContent='Fatto! Apri l\'email e tocca il link per entrare.'}catch(err){m.textContent='Non sono riuscito a mandare il link: '+(err.message||err)}});
+const BRAND='<div class="brand"><img src="../assets/emblem.jpg" alt="" width="40" height="40"><span>AUVRYZ<b>DESK</b></span></div>';
+function fatal(msg,canOut){$('#app').hidden=true;$('#login').hidden=false;
+  $('#login').innerHTML='<div class="login-card">'+BRAND+'<h2>Accesso non disponibile</h2><p>'+esc(msg)+'</p><div class="login-row"><button class="btn" type="button" id="fRetry">Riprova</button>'+(canOut&&S.mode==='cloud'?'<button class="btn ghost" type="button" id="fOut">Entra con un\'altra email</button>':'')+'</div></div>';
+  $('#fRetry').onclick=()=>location.reload();
+  if($('#fOut'))$('#fOut').onclick=async()=>{try{await S.signOut()}catch{}location.reload()};
+}
+function showLogin(linkErr){
+  $('#login').hidden=false;$('#app').hidden=true;
+  const m=$('#loginMsg'),f=$('#loginForm'),btn=f.querySelector('button[type=submit]'),inp=$('#loginEmail');
+  try{inp.value=localStorage.getItem('auvryz-desk-email')||''}catch{}
+  if(linkErr){m.className='login-msg err';m.textContent=/expired|scadut|invalid/i.test(linkErr)?'Il link è scaduto o è già stato usato. Chiedine uno nuovo qui sotto.':'Il link non ha funzionato ('+linkErr+'). Chiedine uno nuovo qui sotto.'}
+  let wait=0,timer=null;
+  const lock=s=>{wait=s;btn.disabled=true;clearInterval(timer);const tick=()=>{if(wait<=0){clearInterval(timer);btn.disabled=false;btn.textContent='Mandami di nuovo il link';return}btn.textContent='Puoi richiederlo tra '+wait+' s';wait--};tick();timer=setInterval(tick,1000)};
+  f.addEventListener('submit',async e=>{e.preventDefault();if(btn.disabled)return;const email=inp.value.trim().toLowerCase();
+    m.className='login-msg';m.textContent='Invio in corso…';btn.disabled=true;
+    try{await S.signIn(email);try{localStorage.setItem('auvryz-desk-email',email)}catch{}
+      m.className='login-msg ok';m.innerHTML='Fatto! Abbiamo mandato un link a <b>'+esc(email)+'</b>. Aprilo <b>da questo stesso dispositivo</b> per entrare. Se non lo trovi, guarda in Spam o Promozioni.';lock(60)}
+    catch(err){btn.disabled=false;const t=String(err.message||err);m.className='login-msg err';
+      m.textContent=/rate|seconds|too many/i.test(t)?'Hai chiesto troppi link di fila. Aspetta un minuto e riprova.':/invalid/i.test(t)?'Controlla che l\'email sia scritta bene.':'Non sono riuscito a mandare il link: '+t}});
+}
+
+/* ---------- nuovo locale (cloud, solo team Auvryz) ---------- */
+function cloudOnboarding(first){
+  const opts=Object.entries(P).map(([k,p])=>`<label class="chk tp"><input type="radio" name="tp" value="${k}" ${k==='parrucchiere'?'checked':''}> <span style="font-size:18px">${p.icon}</span> <b>${p.label}</b></label>`).join('');
+  if(first){$('#app').hidden=false;$('#login').hidden=true}
+  modal(first?'Crea il primo locale':'Nuovo locale',`<p class="muted" style="margin-top:0">${first?'Sei nel team Auvryz ma non hai ancora nessun locale. ':''}Crea il portale di un cliente: entri tu come titolare e, se vuoi, anche il cliente con la sua email.</p>
+    <form id="onbC" class="form"><label class="full">Nome del locale<input type="text" id="ocName" required placeholder="Es. Pizzeria Da Gino" maxlength="80"></label>
+    <div class="full grid g2e">${opts}</div>
+    <label class="full">Email del titolare (facoltativa)<input type="email" id="ocOwner" placeholder="titolare@email.it"><span class="muted" style="font-weight:500">Riceverà l'accesso entrando con questa email.</span></label>
+    <label class="chk full"><input type="checkbox" id="ocSeed" checked> Prepara ${'operatori, tavoli e servizi'} di esempio da modificare</label>
+    <p class="login-msg err full" id="ocErr" role="alert"></p>
+    <div class="full m-act">${first?`<button class="btn ghost" type="button" id="ocOut">Esci</button>`:''}<span class="sp"></span><button class="btn pri" type="submit">Crea locale</button></div></form>`,{locked:first});
+  if($('#ocOut'))$('#ocOut').onclick=async()=>{await S.signOut();location.reload()};
+  $('#onbC').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter||$('#onbC button[type=submit]');b.disabled=true;$('#ocErr').textContent='';
+    const type=$('#onbC input[name=tp]:checked').value;
+    try{await S.createTenant($('#ocName').value.trim(),type,$('#ocOwner').value.trim());
+      if($('#ocSeed').checked){const r=await S.init();const d=PR.seed(type,S.uid);
+        await S.saveTenant({hours:P[type].hours,wa_template:'Ciao {nome}! Ti ricordiamo {cosa} {quando} da {locale}. Se non riesci a venire rispondi a questo messaggio. A presto!'});
+        await S.bulk('resources',d.resources.map(({id,...x})=>x));await S.bulk('services',d.services.map(({id,...x})=>x))}
+      location.hash='oggi';location.reload()}
+    catch(err){b.disabled=false;$('#ocErr').textContent='Non creato: '+(err.message||err)}});
+}
+function switcher(){
+  const L=S.tenants||[];
+  modal('I tuoi locali',`<div class="sw-list">${L.map(t=>`<button class="sw ${t.id===st.tenant.id?'on':''}" data-id="${t.id}"><span class="biz-ic">${(P[t.type]||P.parrucchiere).icon}</span><span><b>${esc(t.name)}</b><small>${(P[t.type]||P.parrucchiere).label}${t.role==='owner'?' · titolare':''}</small></span></button>`).join('')}</div>
+    <div class="m-act">${S.isTeam?`<button class="btn" id="swNew">${ICON.plus}Nuovo locale</button>`:''}<span class="sp"></span><button class="btn ghost" id="swOut">Esci</button></div>`);
+  $$('.sw').forEach(b=>b.onclick=()=>{if(b.dataset.id===st.tenant.id)return closeModal();S.choose(b.dataset.id);location.reload()});
+  if($('#swNew'))$('#swNew').onclick=()=>cloudOnboarding(false);
+  $('#swOut').onclick=async()=>{await S.signOut();location.reload()};
 }
 
 /* ---------- primo avvio (solo locale) ---------- */
@@ -93,7 +138,8 @@ async function setupType(type,name,withSeed){
 /* ---------- cornice ---------- */
 function paintChrome(){
   const p=prof();
-  $('#bizName').textContent=st.tenant.name||'Il tuo locale';$('#bizType').textContent=p.label;$('#bizIc').textContent=p.icon;
+  $('#bizName').textContent=st.tenant.name||'Il tuo locale';
+  const bz=$('#biz');if(S.mode==='cloud'&&!bz.dataset.b){bz.dataset.b=1;bz.classList.add('can');bz.title='Cambia locale o esci';bz.onclick=switcher}$('#bizType').textContent=p.label;$('#bizIc').textContent=p.icon;
   $$('.only-orders').forEach(a=>a.hidden=!p.orders);
   const nuovi=D('orders').filter(o=>o.status==='nuovo'&&dayKey(o.time)===dayKey(new Date())).length;
   const b=$('#ordBadge');b.hidden=!nuovi;b.textContent=nuovi;
@@ -568,6 +614,12 @@ function vSet(){
     <li>Strumenti dell'agente puntati a:<div class="code" style="margin-top:6px">${esc(fn)}</div></li></ol>
     ${S.mode==='cloud'?`<p style="margin-top:12px">Codice segreto del locale per l'agente: <span class="muted">visibile solo nel pannello Supabase (tabella desk_tenants, colonna ai_secret).</span></p>`:''}
   </div></div>
+  ${S.mode==='cloud'?`<div class="card"><div class="card-h"><h3>Persone con accesso</h3></div><div class="card-b">
+    <p>Chi è in questa lista entra nel portale con la sua email (riceve un link, niente password). Il titolare può aggiungere e togliere persone.</p>
+    <div class="ed-list" id="mList"><p class="muted">Carico…</p></div>
+    <form class="form" id="mAdd" style="margin-top:12px"><label>Email<input type="email" id="mEmail" required placeholder="collaboratore@email.it"></label>
+    <label>Ruolo<select id="mRole"><option value="staff">Collaboratore</option><option value="owner">Titolare</option></select></label>
+    <div class="full m-act"><span class="muted" style="font-size:13px">Sei entrato come <b>${esc(st.user?.email||'')}</b></span><span class="sp"></span><button class="btn pri" type="submit">Aggiungi</button></div></form></div></div>`:''}
   <div class="card"><div class="card-h"><h3>Dati</h3></div><div class="card-b"><p>${S.mode==='cloud'?'I dati sono salvati nel database del locale, con backup automatici.':'In modalità prova i dati restano solo in questo browser.'}</p>
     <div class="m-act" style="border:0;padding:0;margin:0"><button class="btn" id="csv2">Esporta clienti (CSV)</button>${S.mode==='cloud'?(D('resources').length?'':'<button class="btn" id="starter">Carica '+p.res.toLowerCase()+' e '+p.svc.toLowerCase()+' di esempio</button>')+'<button class="btn" id="out">Esci</button>':'<button class="btn" id="reseed">Ricarica dati di esempio</button><button class="btn danger" id="clean">Svuota tutto</button>'}</div></div></div>
   </div>`;
@@ -596,6 +648,11 @@ function vSet(){
   if($('#calCopy'))$('#calCopy').onclick=()=>copy(calUrl(t));
   if($('#calDl'))$('#calDl').onclick=()=>{const now=new Date(),to=addDays(now,56);downloadIcs(D('bookings').filter(b=>new Date(b.start)>=addDays(now,-1)&&new Date(b.start)<=to&&b.status!=='annullata'),'calendario.ics')};
   $('#nSave').onclick=async()=>{st.tenant=await S.saveTenant({notify_customer:$('#nCust').checked,notify_owner:$('#nOwn').value.trim()||null,auto_print_bookings:$('#nPrB').checked});toast('ok','Avvisi salvati')};
+  if($('#mList')){const draw=async()=>{try{const L=await S.members();const me=(st.user?.email||'').toLowerCase();
+      $('#mList').innerHTML=L.map(m=>`<div class="r mem"><span><b>${esc(m.email)}</b>${m.email===me?' <span class="muted">(tu)</span>':''}</span><span class="pill ${m.role==='owner'?'ok':''}">${m.role==='owner'?'Titolare':'Collaboratore'}</span>${m.email===me?'<span></span>':`<button class="btn sm ghost" data-rm="${esc(m.email)}" aria-label="Togli ${esc(m.email)}">×</button>`}</div>`).join('');
+      $$('#mList [data-rm]').forEach(b=>b.onclick=async()=>{if(!confirmBox('Togliere l\'accesso a '+b.dataset.rm+'?'))return;try{await S.removeMember(b.dataset.rm);toast('ok','Accesso tolto');draw()}catch(e){alert(e.message||e)}})}
+      catch(e){$('#mList').innerHTML='<p class="muted">Non riesco a leggere la lista.</p>'}};draw();
+    $('#mAdd').addEventListener('submit',async e=>{e.preventDefault();try{await S.addMember($('#mEmail').value.trim(),$('#mRole').value);$('#mEmail').value='';toast('ok','Persona aggiunta','Ora può entrare con la sua email');draw()}catch(err){alert(/autorizzato/i.test(err.message||'')?'Solo il titolare può aggiungere persone.':(err.message||err))}})}
   $('#csv2').onclick=exportCSV;
   if($('#starter'))$('#starter').onclick=async()=>{const d=PR.seed(t.type,S.uid);await S.bulk('resources',d.resources.map(({id,...r})=>r));await S.bulk('services',d.services.map(({id,...r})=>r));await loadAll();toast('ok','Fatto: ora puoi modificarli qui sotto');vSet()};
   if($('#out'))$('#out').onclick=async()=>{await S.signOut();location.reload()};

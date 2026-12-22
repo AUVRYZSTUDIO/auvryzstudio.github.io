@@ -10,13 +10,13 @@
 <meta name="description" content="Auvryz Desk: agenda, prenotazioni, ordini e chiamate gestite dall'assistente AI per parrucchieri, estetiste, barbieri, ristoranti e pizzerie.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="desk.css?v=3">
 </head>
 <body>
 <div id="app" class="app" hidden>
   <aside class="side" aria-label="Menu">
     <div class="brand"><img src="../assets/emblem.jpg" alt="" width="34" height="34"><span>AUVRYZ<b>DESK</b></span></div>
-    <div class="biz"><span class="biz-ic" id="bizIc">✂</span><div><b id="bizName">Il tuo locale</b><small id="bizType">—</small></div></div>
+    <div class="biz" id="biz"><span class="biz-ic" id="bizIc">✂</span><div><b id="bizName">Il tuo locale</b><small id="bizType">—</small></div></div>
     <nav class="nav" id="nav">
       <a href="#oggi" data-p="oggi"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg><span>Oggi</span></a>
       <a href="#agenda" data-p="agenda"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 8h14v10H5z"/></svg><span>Agenda</span></a>
@@ -55,8 +55,8 @@
 <div id="print" class="print-area" aria-hidden="true"></div>
 
 <script src="../config.js"></script>
-<script src="store.js"></script>
-<script src="profili.js"></script>
-<script src="desk.js"></script>
+<script src="store.js?v=3"></script>
+<script src="profili.js?v=3"></script>
+<script src="desk.js?v=3"></script>
 </body>
 </html>
