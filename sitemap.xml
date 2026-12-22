@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://auvryzstudio.github.io/</loc></url>
-  <url><loc>https://auvryzstudio.github.io/privacy.html</loc></url>
-  <url><loc>https://auvryzstudio.github.io/cookie.html</loc></url>
-  <url><loc>https://auvryzstudio.github.io/note-legali.html</loc></url>
-  <url><loc>https://auvryzstudio.github.io/demo/ristorante/</loc></url>
-  <url><loc>https://auvryzstudio.github.io/demo/pizzeria/</loc></url>
-  <url><loc>https://auvryzstudio.github.io/demo/barbiere/</loc></url>
+  <url><loc>https://auvryzstudio.github.io/</loc><lastmod>2026-12-22</lastmod><priority>1.0</priority></url>
+  <url><loc>https://auvryzstudio.github.io/condizioni.html</loc><lastmod>2026-12-22</lastmod><priority>0.3</priority></url>
+  <url><loc>https://auvryzstudio.github.io/dati-clienti.html</loc><lastmod>2026-12-22</lastmod><priority>0.3</priority></url>
+  <url><loc>https://auvryzstudio.github.io/privacy.html</loc><lastmod>2026-12-22</lastmod><priority>0.3</priority></url>
+  <url><loc>https://auvryzstudio.github.io/cookie.html</loc><priority>0.2</priority></url>
+  <url><loc>https://auvryzstudio.github.io/note-legali.html</loc><priority>0.2</priority></url>
 </urlset>
