@@ -45,12 +45,14 @@ const Cloud={
     // errori nel link dell'email (scaduto, già usato…): li leggo prima che il client pulisca l'indirizzo
     const hp=new URLSearchParams(location.hash.slice(1)),qp=new URLSearchParams(location.search);
     const linkErr=hp.get('error_description')||qp.get('error_description');
+    const recovery=hp.get('type')==='recovery';
     const lib=await this.lib();
     this.sb=lib.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
     const {data:{session}}=await this.sb.auth.getSession();
     // tolgo token o errori dall'indirizzo, così non restano nella cronologia e non disturbano il menu
     if(/access_token|refresh_token|error=|type=/.test(location.hash)||qp.has('error')||qp.has('code'))history.replaceState(null,'',location.pathname+(qp.has('locale')?'?locale':''));
     if(!session)return {user:null,linkErr:linkErr?linkErr.replace(/\+/g,' '):null};
+    this.mustChange=recovery||!!(session.user.user_metadata&&session.user.user_metadata.cambia_password);
     const [{data:mem,error},{data:team}]=await Promise.all([
       this.sb.from('desk_members').select('tenant_id,role,email,desk_tenants(id,name,type)').eq('email',(session.user.email||'').toLowerCase()),
       this.sb.rpc('desk_sono_team')]);
@@ -65,9 +67,12 @@ const Cloud={
     return {user:session.user,tenant:await this.tenant(),isTeam:this.isTeam};
   },
   redirect(){return location.hostname.endsWith('github.io')?'https://auvryzstudio.github.io/desk/':location.origin+location.pathname},
-  async signIn(email){const {error}=await this.sb.auth.signInWithOtp({email,options:{emailRedirectTo:this.redirect(),shouldCreateUser:true}});if(error)throw error},
+  async signIn(email){const {error}=await this.sb.auth.signInWithOtp({email,options:{emailRedirectTo:this.redirect(),shouldCreateUser:false}});if(error)throw error},
   async signInPassword(email,password){const {error}=await this.sb.auth.signInWithPassword({email,password});if(error)throw error},
-  async setPassword(password){const {error}=await this.sb.auth.updateUser({password});if(error)throw error},
+  async setPassword(password){const {error}=await this.sb.auth.updateUser({password,data:{cambia_password:false}});if(error)throw error;this.mustChange=false},
+  async forgot(email){const {error}=await this.sb.auth.resetPasswordForEmail(email,{redirectTo:this.redirect()});if(error)throw error},
+  async setAccess(email,password,role,tenant){const {data,error}=await this.sb.rpc('desk_imposta_accesso',{p_tenant:tenant||this.tid,p_email:email,p_password:password,p_role:role});if(error)throw error;return data},
+  async teamLocali(){const {data,error}=await this.sb.rpc('desk_team_locali');if(error)throw error;return data||[]},
   choose(id){try{localStorage.setItem(SEL,id)}catch{}},
   async createTenant(name,type,owner){const {data,error}=await this.sb.rpc('desk_crea_locale',{p_name:name,p_type:type,p_owner_email:owner||null});if(error)throw error;this.choose(data);return data},
   async members(){const {data,error}=await this.sb.from('desk_members').select('email,role,created_at').eq('tenant_id',this.tid).order('created_at');if(error)throw error;return data},

@@ -10,7 +10,7 @@
 <meta name="description" content="Auvryz Desk: agenda, prenotazioni, ordini e chiamate gestite dall'assistente AI per parrucchieri, estetiste, barbieri, ristoranti e pizzerie.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="desk.css?v=4">
+<link rel="stylesheet" href="desk.css?v=5">
 </head>
 <body>
 <div id="app" class="app" hidden>
@@ -24,6 +24,7 @@
       <a href="#chiamate" data-p="chiamate"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Chiamate<span class="lg"> AI</span></span></a>
       <a href="#clienti" data-p="clienti"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg><span>Clienti</span></a>
       <a href="#statistiche" data-p="statistiche"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></svg><span>Statistiche</span></a>
+      <a href="#team" data-p="team" class="only-team" hidden><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-6 1.3-6 4v2h12v-2c0-2.7-3.3-4-6-4zm8 0c-.3 0-.7 0-1.1.1 1.3.9 2.1 2.2 2.1 3.9v2h5v-2c0-2.7-3.3-4-6-4z"/></svg><span>Team</span></a>
       <a href="#impostazioni" data-p="impostazioni"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1l.4 2.7h4l.4-2.7c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Impost<span class="lg">azioni</span><span class="sm">.</span></span></a>
     </nav>
     <div class="side-foot"><span class="dot" id="aiDot"></span><span id="aiTxt">Agente AI</span></div>
@@ -40,15 +41,15 @@
 
 <!-- accesso (solo modalità cloud) -->
 <div id="login" class="login" hidden>
-  <form class="login-card" id="loginForm">
+  <form class="login-card" id="loginForm" autocomplete="on">
     <div class="brand"><img src="../assets/emblem.jpg" alt="" width="40" height="40"><span>AUVRYZ<b>DESK</b></span></div>
     <h2>Accedi al tuo locale</h2>
-    <p id="loginIntro">Entra con email e password. Se è la prima volta, o non hai ancora una password, ti mandiamo un link via email.</p>
-    <label>Email<input type="email" id="loginEmail" required autocomplete="email" placeholder="nome@locale.it"></label>
-    <label>Password <span class="muted" style="font-weight:500">(se ce l&#39;hai)</span><input type="password" id="loginPass" autocomplete="current-password" minlength="8"></label>
+    <p>Usa l'email e la password che ti ha dato Auvryz Studio.</p>
+    <label>Email<input type="email" id="loginEmail" required autocomplete="username" inputmode="email" placeholder="nome@locale.it"></label>
+    <label>Password<span class="pw"><input type="password" id="loginPass" required autocomplete="current-password" minlength="8"><button type="button" class="pw-eye" data-eye="loginPass" aria-label="Mostra password">Mostra</button></span></label>
     <button class="btn pri" type="submit" id="loginGo">Entra</button>
-    <button class="btn" type="button" id="loginLink">Mandami il link via email</button>
     <p class="login-msg" id="loginMsg" role="status"></p>
+    <div class="login-alt"><button type="button" class="linkbtn" id="loginForgot">Password dimenticata?</button><button type="button" class="linkbtn" id="loginLink">Entra con un link via email</button></div>
   </form>
 </div>
 
@@ -57,8 +58,8 @@
 <div id="print" class="print-area" aria-hidden="true"></div>
 
 <script src="../config.js"></script>
-<script src="store.js?v=4"></script>
-<script src="profili.js?v=4"></script>
-<script src="desk.js?v=4"></script>
+<script src="store.js?v=5"></script>
+<script src="profili.js?v=5"></script>
+<script src="desk.js?v=5"></script>
 </body>
 </html>
