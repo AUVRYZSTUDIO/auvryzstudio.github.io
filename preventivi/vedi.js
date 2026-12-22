@@ -20,7 +20,7 @@ const draw=()=>{
   bar.innerHTML=q.stato==='accettato'?'<p>Grazie! Ci sentiamo presto.</p><button class="btn" id="pr">Scarica PDF</button>'
     :q.stato==='rifiutato'?'<p>Questo preventivo non è più valido. Scrivici per uno nuovo.</p>'
     :'<p>Ti convince?</p><button class="btn" id="pr">Scarica PDF</button><button class="btn pri" id="acc">Accetto il preventivo</button>';
-  if($('#pr'))$('#pr').onclick=()=>print();
+  if($('#pr'))$('#pr').onclick=async()=>{const b=$('#pr');b.disabled=true;b.textContent='Preparo il PDF…';try{await Salva.pdf($('.pdoc'),'Preventivo '+data.numero+' '+(data.cliente?.attivita||''))}catch(e){print()}finally{b.disabled=false;b.textContent='Scarica PDF'}};
   if($('#acc'))$('#acc').onclick=()=>{$('#modal').hidden=false;$('#accN').focus()};
 };
 draw();

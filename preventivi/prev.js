@@ -84,7 +84,7 @@ function editor(){
   const c=cur.cliente,o=cur.opzioni;
   $('#view').innerHTML=`<div class="head"><div><h1>${cur.numero?'Preventivo '+esc(cur.numero):'Nuovo preventivo'}</h1><p class="muted">${cur.id?'Ultima modifica '+fmtDate(cur.updated_at):'Scegli le voci: prezzi e tempi si calcolano da soli.'}</p></div>
     <div class="acts"><select id="eSt" aria-label="Stato">${Object.entries(STATI).map(([k,v])=>`<option value="${k}" ${cur.stato===k?'selected':''}>${v}</option>`).join('')}</select>
-    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eContr">Contratto</button>`:''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eDesk">${cur.opzioni.desk_tenant?'Attivato nel Desk ✓':'Attiva nel Desk'}</button>`:''}<button class="btn" id="ePrint">PDF / Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
+    ${cur.id?'<button class="btn ghost" id="eDel">Elimina</button><button class="btn" id="eDup">Duplica</button>':''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eContr">Contratto</button>`:''}${cur.id&&cur.stato==='accettato'?`<button class="btn" id="eDesk">${cur.opzioni.desk_tenant?'Attivato nel Desk ✓':'Attiva nel Desk'}</button>`:''}<button class="btn" id="ePdf">Scarica PDF</button><button class="btn ghost" id="ePrint">Stampa</button><button class="btn" id="eShare">Link per il cliente</button><button class="btn pri" id="eSave">Salva</button></div></div>
   <div class="ed">
    <div class="ed-l">
     <section class="card"><h2>1. Cliente</h2><div class="form">
@@ -146,7 +146,7 @@ function editor(){
     if(!cur.righe.some(x=>x.voce==='ai_setup'))addVoce('ai_setup');dirty=true;refresh();toast('Canone AI aggiunto')};
   if($('#eDesk'))$('#eDesk').onclick=attivaDesk;
   if($('#eContr'))$('#eContr').onclick=async()=>{await loadContr();const ex=clist.find(c=>c.preventivo_id===cur.id&&c.stato!=='annullato');if(ex){location.hash='contratto/'+ex.id;return}ccur=contrDaPreventivo(list.find(p=>p.id===cur.id)||cur);location.hash='contratto/nuovo'};
-  $('#eSave').onclick=save;$('#ePrint').onclick=printDoc;$('#eShare').onclick=share;
+  $('#eSave').onclick=save;$('#ePrint').onclick=printDoc;$('#ePdf').onclick=()=>pdfDi(()=>{totals(cur,S);return render(cur,S)},'Preventivo '+(cur.numero||'bozza')+' '+(cur.cliente.attivita||''),'#ePdf');$('#eShare').onclick=share;
   if($('#eDel'))$('#eDel').onclick=async()=>{if(!confirm('Eliminare il preventivo '+cur.numero+'? Il link del cliente smette di funzionare.'))return;const {error}=await sb.from('preventivi').delete().eq('id',cur.id);if(error)return toast(error.message,'err');dirty=false;cur=null;await loadList();location.hash='elenco';toast('Preventivo eliminato')};
   if($('#eDup'))$('#eDup').onclick=()=>{const q=clone(cur);q.id=null;q.numero=null;q.stato='bozza';q.condiviso=false;delete q.token;cur=q;dirty=true;history.replaceState(null,'','#nuovo');editor();toast('Copia creata: ricordati di salvarla')};
   refresh();
@@ -163,7 +163,7 @@ function refresh(){
   $$('#rows .rr').forEach(row=>{const r=cur.righe.find(x=>x.id===row.dataset.id);
     row.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('change',()=>{const f=el.dataset.f;
       if(f==='prezzo'){r.manuale=true;r.prezzo=+el.value}else if(f==='qta'||f==='ore')r[f]=+el.value;else r[f]=el.value;
-      if(f==='ore'){r.manuale=false;r.prezzo=null}dirty=true;refresh()}));
+      if(f==='ore'){r.manuale=false;r.prezzo=null;delete r.prezzoCalc}dirty=true;refresh()}));
     row.querySelector('[data-del]').onclick=()=>{cur.righe=cur.righe.filter(x=>x!==r);dirty=true;refresh()}});
   const aiCost=cur.righe.filter(r=>r.costo).reduce((a,r)=>a+r.costo*(+r.qta||1),0);
   cur.totali={una:t.una,mese:t.mese,anno:t.anno,primoAnno:t.primoAnno,giorni:t.ore?t.giorni:null,interno:{ore:t.ore,costoAi:aiCost}};
@@ -200,7 +200,7 @@ async function share(){
   modal('Link per il cliente',`<p class="muted" style="margin-top:0">Il cliente vede il preventivo (senza ore e costi interni) e può accettarlo con un tocco. Lo stato qui si aggiorna da solo.</p>
     <div class="code">${esc(url)}</div>
     <div class="m-act"><button class="btn" id="shC">Copia link</button><a class="btn" target="_blank" rel="noopener" href="${esc(url)}">Apri</a><a class="btn pri" target="_blank" rel="noopener" href="${esc(wa)}">Manda su WhatsApp</a><span class="sp"></span><button class="btn ghost" id="shOff">Disattiva link</button></div>`);
-  $('#shC').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copiato'));
+  $('#shC').onclick=()=>Salva.copia(url).then(ok=>ok&&toast('Link copiato'));
   $('#shOff').onclick=async()=>{const {error}=await sb.from('preventivi').update({condiviso:false}).eq('id',cur.id);if(error)return toast(error.message,'err');cur.condiviso=false;await loadList();closeModal();toast('Link disattivato')};
 }
 
@@ -255,7 +255,7 @@ const genPass=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456
 function guessTipo(settore){const t=String(settore||'').toLowerCase();if(/pizz/.test(t))return'pizzeria';if(/ristor|osteria|trattoria|bar/.test(t))return'ristorante';if(/barb/.test(t))return'barbiere';if(/estet|beauty|nail|unghie/.test(t))return'estetista';return'parrucchiere'}
 function credBox(title,txt){modal(title,`<p class="muted" style="margin-top:0">Manda questi dati alla persona, su WhatsApp o di persona. La password non si potrà più rivedere: se la perde, ne crei una nuova.</p><div class="code" style="white-space:pre-wrap">${esc(txt)}</div>
   <div class="m-act"><button class="btn" id="cbC">Copia</button><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Manda su WhatsApp</a><span class="sp"></span><button class="btn ghost" data-close>Fatto</button></div>`);
-  $('#cbC').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('Copiato'))}
+  $('#cbC').onclick=()=>Salva.copia(txt).then(ok=>ok&&toast('Copiato'))}
 function attivaDesk(){
   if(cur.opzioni.desk_tenant){toast('Questo cliente è già attivo nel Desk');window.open('../desk/#team','_blank');return}
   const c=cur.cliente;
@@ -339,7 +339,7 @@ async function vContratto(id){
   else if(!ccur||ccur.id)ccur=contrDaPreventivo(null);
   const c=ccur,k=c.cliente,d=c.dati,lock=c.stato==='firmato'||c.stato==='annullato';
   $('#view').innerHTML=`<div class="head"><div><h1>${c.numero?'Contratto '+esc(c.numero):'Nuovo contratto'}</h1><p class="muted">${lock?'Contratto '+CSTATI[c.stato].toLowerCase()+': non si può più modificare.':'Controlla i dati, scegli le clausole, firma e manda il link al cliente.'}</p></div>
-    <div class="acts">${c.id&&!lock?'<button class="btn ghost" id="kAnn">Annulla contratto</button>':''}<button class="btn" id="kPrint">PDF / Stampa</button>${c.id&&!lock?'<button class="btn" id="kSign">'+(c.firma_fornitore?'Firmato da noi ✓':'Firma come fornitore')+'</button><button class="btn" id="kShare">Link per la firma</button>':''}${lock?'':'<button class="btn pri" id="kSave">Salva</button>'}</div></div>
+    <div class="acts">${c.id&&!lock?'<button class="btn ghost" id="kAnn">Annulla contratto</button>':''}<button class="btn" id="kPdf">Scarica PDF</button><button class="btn ghost" id="kPrint">Stampa</button>${c.id&&!lock?'<button class="btn" id="kSign">'+(c.firma_fornitore?'Firmato da noi ✓':'Firma come fornitore')+'</button><button class="btn" id="kShare">Link per la firma</button>':''}${lock?'':'<button class="btn pri" id="kSave">Salva</button>'}</div></div>
   <div class="ed"><div class="ed-l">
    <section class="card"><h2>1. Cliente</h2><div class="form">
     <label>Ragione sociale o nome attività<input data-k="ragione" value="${esc(k.ragione||'')}"></label><label>Partita IVA<input data-k="piva" value="${esc(k.piva||'')}"></label>
@@ -371,6 +371,7 @@ async function vContratto(id){
     $('#kSave').onclick=saveContr;
   }
   $('#kPrint').onclick=()=>{$('#printArea').innerHTML=CD.render(c,S.studio);const old=document.title;document.title='Contratto '+(c.numero||'')+' - '+(k.ragione||'');setTimeout(()=>{print();document.title=old},150)};
+  $('#kPdf').onclick=()=>pdfDi(()=>CD.render(c,S.studio),'Contratto '+(c.numero||'bozza')+' '+(k.ragione||''),'#kPdf');
   if($('#kSign'))$('#kSign').onclick=firmaFornitore;
   if($('#kShare'))$('#kShare').onclick=shareContr;
   if($('#kAnn'))$('#kAnn').onclick=async()=>{if(!confirm('Annullare il contratto '+c.numero+'? Il link per la firma smette di funzionare.'))return;const {error}=await sb.from('contratti').update({stato:'annullato',condiviso:false}).eq('id',c.id);if(error)return toast(error.message,'err');dirty=false;await loadContr();ccur=null;location.hash='contratti'};
@@ -403,10 +404,14 @@ async function shareContr(){
   const wa='https://wa.me/'+String(k.telefono||'').replace(/\D/g,'').replace(/^(3\d{8,9})$/,'39$1')+'?text='+encodeURIComponent(txt);
   modal('Link per la firma',`<p class="muted" style="margin-top:0">Il cliente legge il contratto, approva le clausole con * e firma sullo schermo. Quando firma, qui lo stato diventa «Firmato».</p><div class="code">${esc(url)}</div>
     <div class="m-act"><button class="btn" id="ksC">Copia link</button><a class="btn" target="_blank" rel="noopener" href="${esc(url)}">Apri</a><a class="btn pri" target="_blank" rel="noopener" href="${esc(wa)}">Manda su WhatsApp</a></div>`);
-  $('#ksC').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copiato'));vContratto(ccur.id);setTimeout(()=>{},0)
+  $('#ksC').onclick=()=>Salva.copia(url).then(ok=>ok&&toast('Link copiato'));vContratto(ccur.id)
 }
 
 /* ---------- utilità ---------- */
+async function pdfDi(html,nome,btn){const b=$(btn);const t=b?b.textContent:'';if(b){b.disabled=true;b.textContent='Preparo il PDF…'}
+  try{const box=document.createElement('div');box.innerHTML=html();const r=await Salva.pdf(box.firstElementChild,nome);if(r==='scaricato')toast('PDF scaricato')}
+  catch(e){console.error(e);toast('PDF non riuscito: uso la stampa','err');setTimeout(()=>print(),300)}
+  finally{if(b&&b.isConnected){b.disabled=false;b.textContent=t}}}
 function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='modal')closeModal()});

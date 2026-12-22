@@ -146,7 +146,7 @@ label small{font-weight:500;color:var(--mute)}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff}
-  body>*:not(.print-area){display:none!important}
+  body.pa>*:not(.print-area){display:none!important}
   .print-area{display:block!important}
   .print-area .pdoc{box-shadow:none;padding:0;max-width:none}
   .pd-sum .big{-webkit-print-color-adjust:exact;print-color-adjust:exact}

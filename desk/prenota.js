@@ -106,6 +106,6 @@ async function confirm(){
 function ics(b){const s=new Date(b.date+'T00:00');s.setHours(0,tmin(b.time),0,0);const mins=st.kind==='staff'?(st.info.services.find(x=>x.name===b.service)?.minutes||30):90;const e=new Date(s.getTime()+mins*60000);
   const f=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const x=v=>String(v||'').replace(/[,;\\]/g,m=>'\\'+m);
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auvryz Desk//IT','BEGIN:VEVENT','UID:'+Date.now()+'@auvryz-desk','DTSTAMP:'+f(new Date()),'DTSTART:'+f(s),'DTEND:'+f(e),'SUMMARY:'+x(st.info.name+' · '+what()),'LOCATION:'+x(st.info.address||''),'END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='prenotazione.ics';a.click()}
+  Salva.file(new Blob([txt],{type:'text/calendar'}),'prenotazione.ics')}
 boot();
 })();

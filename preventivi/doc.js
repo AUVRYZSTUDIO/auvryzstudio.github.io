@@ -8,6 +8,7 @@ const round=(n,step)=>step>0?Math.round(n/step)*step:Math.round(n*100)/100;
 /* prezzo unitario di una riga: manuale, oppure ore × tariffa, oppure prezzo fisso */
 function unitPrice(r,s){
   if(r.manuale&&r.prezzo!=null)return +r.prezzo;
+  if(r.prezzoCalc!=null)return +r.prezzoCalc; // prezzo bloccato al salvataggio: non cambia se poi cambia il listino
   if(r.prezzoFisso!=null)return +r.prezzoFisso;
   return round((+r.ore||0)*(+s.tariffa||0),s.arrotonda||0);
 }

@@ -20,7 +20,7 @@ const draw=()=>{
     ${vess.length?`<label class="chk"><input type="checkbox" id="s2" required> <span>Ai sensi degli artt. 1341 e 1342 c.c. approvo specificamente: ${vess.join(', ')} (rinnovo e disdetta, sospensione per mancato pagamento, limitazione di responsabilità, foro competente).</span></label>`:''}
     <p class="msg err" id="sE" role="alert"></p>
     <div class="m-act"><button class="btn" type="button" id="pr">Scarica PDF</button><span class="sp"></span><button class="btn pri" type="submit">Firma il contratto</button></div></form>`);
-  $('#pr').onclick=()=>print();
+  $('#pr').onclick=async()=>{const b=$('#pr');b.disabled=true;b.textContent='Preparo il PDF…';try{await Salva.pdf($('.cdoc'),'Contratto '+c.numero+' '+(c.cliente?.ragione||''))}catch(e){print()}finally{b.disabled=false;b.textContent='Scarica PDF'}};
   if(c.stato==='firmato')return;
   const P=CD.pad($('#sC'));$('#sX').onclick=()=>P.clear();
   $('#sf').onsubmit=async e=>{e.preventDefault();if(P.empty()){$('#sE').textContent='Disegna la tua firma nel riquadro.';return}

@@ -557,7 +557,7 @@ function customerModal(c){
     if(c)await S.update('customers',c.id,row);else await ins('customers',row);closeModal();toast('ok','Cliente salvato')});
 }
 function exportCSV(){const s=custStats();const rows=[['Nome','Telefono','Visite','Ultima visita','Speso','Note']].concat(D('customers').map(c=>{const x=s[c.id]||{};return [c.name,c.phone||'',x.n||0,x.last?dayKey(x.last):'',(x.spent||0).toFixed(2),c.notes||'']}));
-  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='clienti.csv';a.click()}
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');Salva.file(new Blob(['\ufeff'+csv],{type:'text/csv'}),'clienti.csv')}
 
 /* ---------- STATISTICHE ---------- */
 function vStat(){
@@ -749,7 +749,7 @@ async function vTeam(){
 const CFG=()=>window.AUVRYZ||{};
 const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'il-mio-locale';
 const calUrl=t=>(CFG().supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/desk-ai/calendar/'+t.cal_token;
-function copy(txt){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('ok','Link copiato'),()=>prompt('Copia il link:',txt))}
+function copy(txt){Salva.copia(txt).then(ok=>ok&&toast('ok','Link copiato'))}
 
 /* ---------- CALENDARIO (.ics) ---------- */
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
@@ -758,7 +758,7 @@ function icsFor(list){const p=prof();const L=['BEGIN:VCALENDAR','VERSION:2.0','P
   list.forEach(b=>{const s=new Date(b.start),e=new Date(s.getTime()+b.minutes*60000),r=byId('resources',b.resource_id),sv=byId('services',b.service_id);
     L.push('BEGIN:VEVENT','UID:'+b.id+'@auvryz-desk','DTSTAMP:'+icsDate(new Date()),'DTSTART:'+icsDate(s),'DTEND:'+icsDate(e),'SUMMARY:'+icsEsc(b.name+' · '+(p.kind==='staff'?(sv?.name||'Appuntamento'):persone(b.people||0))),'LOCATION:'+icsEsc(r?.name||''),'DESCRIPTION:'+icsEsc([b.phone?'Tel. '+b.phone:'',b.notes||''].filter(Boolean).join('\n')),'END:VEVENT')});
   L.push('END:VCALENDAR');return L.join('\r\n')}
-function downloadIcs(list,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsFor(list)],{type:'text/calendar'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function downloadIcs(list,name){Salva.file(new Blob([icsFor(list)],{type:'text/calendar'}),name)}
 
 /* ---------- STAMPA ---------- */
 function printTicket(html,a4){
