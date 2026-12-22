@@ -1,0 +1,8 @@
+/* Font ospitati direttamente sul sito (nessuna richiesta a Google: niente dati inviati a terzi).
+   Tutti i font sono rilasciati con licenza SIL Open Font License 1.1 (vedi i file LICENSE in questa cartella). */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(inter-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Michroma";font-style:normal;font-weight:400;font-display:swap;src:url(michroma-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Anton";font-style:normal;font-weight:400;font-display:swap;src:url(anton-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:200 700;font-display:swap;src:url(oswald-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(playfair-display-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:swap;src:url(playfair-display-latin-wght-italic.woff2) format("woff2")}

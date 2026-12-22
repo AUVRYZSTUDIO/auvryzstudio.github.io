@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /supabase/
+Disallow: /strumenti/
+
+Sitemap: https://auvryzstudio.github.io/sitemap.xml
