@@ -719,7 +719,7 @@ function showCred(){let c=null;try{c=JSON.parse(sessionStorage.getItem('auvryz-d
 /* ---------- pannello team Auvryz ---------- */
 async function vTeam(){
   $('#sub').textContent='Tutti i locali che gestite e chi può entrare';
-  topActions(`<button class="btn pri" id="tNew">${ICON.plus}Nuovo locale</button>`);$('#tNew').onclick=()=>cloudOnboarding(false);
+  topActions(`<a class="btn" href="../preventivi/" target="_blank" rel="noopener">Preventivi</a><button class="btn pri" id="tNew">${ICON.plus}Nuovo locale</button>`);$('#tNew').onclick=()=>cloudOnboarding(false);
   $('#view').innerHTML='<div class="card"><div class="card-b"><p class="muted">Carico…</p></div></div>';
   let L=[];try{L=await S.teamLocali()}catch(e){$('#view').innerHTML='<div class="card"><div class="card-b"><p>Non riesco a leggere i locali: '+esc(e.message||e)+'</p></div></div>';return}
   if(st.page!=='team')return;
