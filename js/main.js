@@ -294,13 +294,23 @@
     try {
       if (useSb) {
         const sb = await getSupabase();
-        const { error } = await sb.from('richieste').insert({
+        const row = {
           nome: v('fname'), attivita: v('fbiz'), email: v('fmail'),
           telefono: v('ftel') || null, citta: v('fcity') || null,
           pacchetto: $('#fplan').value, messaggio: v('fmsg') || null,
           consenso_privacy: $('#fpriv').checked
-        });
+        };
+        const { error } = await sb.from('richieste').insert(row);
         if (error) throw error;
+        // Avviso via email al team (FormSubmit). Se non va, la richiesta resta comunque salvata.
+        fetch('https://formsubmit.co/ajax/' + EMAIL, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `Nuova richiesta dal sito: ${row.nome} (${row.attivita})`, _template: 'table', _captcha: 'false', _replyto: row.email,
+            Nome: row.nome, 'Attività': row.attivita, Email: row.email, Telefono: row.telefono || '—',
+            'Città': row.citta || '—', Pacchetto: row.pacchetto || '—', Messaggio: row.messaggio || '—'
+          })
+        }).catch(() => {});
       } else {
         const r = await fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         if (!r.ok) throw new Error(r.status);
