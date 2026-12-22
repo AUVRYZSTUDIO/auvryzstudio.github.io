@@ -330,8 +330,12 @@ async function vContratti(){
   const acc=list.filter(p=>p.stato==='accettato'&&!clist.some(c=>c.preventivo_id===p.id));
   $('#view').innerHTML=`<div class="head"><div><h1>Contratti</h1><p class="muted">Contratti con i clienti, firmati online con il dito o il mouse.</p></div><button class="btn pri" id="kNew">+ Nuovo contratto</button></div>
     ${acc.length?`<div class="card"><h2>Preventivi accettati senza contratto</h2><div class="chips">${acc.map(p=>`<button class="chip" data-fromp="${p.id}">${esc(p.numero)} · ${esc(p.cliente?.attivita||'')}</button>`).join('')}</div></div>`:''}
-    <div class="list">${clist.length?clist.map(c=>`<a class="row" href="#contratto/${c.id}"><span class="num">${esc(c.numero)}</span><span class="cl"><b>${esc(c.cliente?.ragione||'Senza nome')}</b><small>${c.dati?.preventivo?'Preventivo '+esc(c.dati.preventivo)+' · ':''}${fmtDate(c.created_at)}${c.firma_cliente?' · firmato da '+esc(c.firma_cliente.nome):''}</small></span><span class="tot"><b>${eur(c.dati?.una||0)}</b>${c.dati?.mese?`<small>+ ${eur(c.dati.mese)}/mese</small>`:''}</span><span class="st st-${c.stato==='firmato'?'accettato':c.stato==='inviato'?'inviato':c.stato==='annullato'?'rifiutato':'bozza'}">${CSTATI[c.stato]}</span></a>`).join(''):'<div class="empty"><p>Ancora nessun contratto. Si parte di solito da un preventivo accettato.</p></div>'}</div>`;
+    ${clist.length?`<div class="filters"><input type="search" id="kq" placeholder="Cerca per cliente, numero o preventivo" aria-label="Cerca contratti"><select id="ks" aria-label="Stato"><option value="">Tutti gli stati</option>${Object.entries(CSTATI).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>`:''}
+    <div class="list" id="klist">${clist.length?clist.map(c=>`<a class="row" href="#contratto/${c.id}"><span class="num">${esc(c.numero)}</span><span class="cl"><b>${esc(c.cliente?.ragione||'Senza nome')}</b><small>${c.dati?.preventivo?'Preventivo '+esc(c.dati.preventivo)+' · ':''}${fmtDate(c.created_at)}${c.firma_cliente?' · firmato da '+esc(c.firma_cliente.nome):''}</small></span><span class="tot"><b>${eur(c.dati?.una||0)}</b>${c.dati?.mese?`<small>+ ${eur(c.dati.mese)}/mese</small>`:''}</span><span class="st st-${c.stato==='firmato'?'accettato':c.stato==='inviato'?'inviato':c.stato==='annullato'?'rifiutato':'bozza'}">${CSTATI[c.stato]}</span></a>`).join(''):'<div class="empty"><p>Ancora nessun contratto. Si parte di solito da un preventivo accettato.</p></div>'}</div>`;
   $('#kNew').onclick=()=>{ccur=contrDaPreventivo(null);location.hash='contratto/nuovo'};
+  const kf=()=>{const q=($('#kq')?.value||'').trim().toLowerCase(),st=$('#ks')?.value||'';
+    $$('#klist .row').forEach((a,i)=>{const c=clist[i];const txt=(c.numero+' '+JSON.stringify(c.cliente||{})+' '+(c.dati?.preventivo||'')).toLowerCase();a.hidden=!((!q||txt.includes(q))&&(!st||c.stato===st))})};
+  if($('#kq')){$('#kq').oninput=kf;$('#ks').onchange=kf}
   $$('[data-fromp]').forEach(b=>b.onclick=()=>{ccur=contrDaPreventivo(list.find(p=>p.id===b.dataset.fromp));location.hash='contratto/nuovo'});
 }
 async function vContratto(id){
@@ -339,7 +343,7 @@ async function vContratto(id){
   else if(!ccur||ccur.id)ccur=contrDaPreventivo(null);
   const c=ccur,k=c.cliente,d=c.dati,lock=c.stato==='firmato'||c.stato==='annullato';
   $('#view').innerHTML=`<div class="head"><div><h1>${c.numero?'Contratto '+esc(c.numero):'Nuovo contratto'}</h1><p class="muted">${lock?'Contratto '+CSTATI[c.stato].toLowerCase()+': non si può più modificare.':'Controlla i dati, scegli le clausole, firma e manda il link al cliente.'}</p></div>
-    <div class="acts">${c.id&&!lock?'<button class="btn ghost" id="kAnn">Annulla contratto</button>':''}<button class="btn" id="kPdf">Scarica PDF</button><button class="btn ghost" id="kPrint">Stampa</button>${c.id&&!lock?'<button class="btn" id="kSign">'+(c.firma_fornitore?'Firmato da noi ✓':'Firma come fornitore')+'</button><button class="btn" id="kShare">Link per la firma</button>':''}${lock?'':'<button class="btn pri" id="kSave">Salva</button>'}</div></div>
+    <div class="acts">${c.id&&!lock?'<button class="btn ghost" id="kAnn">Annulla contratto</button>':''}${c.id?'<button class="btn ghost" id="kDup">Duplica</button>':''}<button class="btn" id="kPdf">Scarica PDF</button><button class="btn ghost" id="kPrint">Stampa</button>${c.id&&!lock?'<button class="btn" id="kSign">'+(c.firma_fornitore?'Firmato da noi ✓':'Firma come fornitore')+'</button><button class="btn" id="kShare">Link per la firma</button>':''}${lock?'':'<button class="btn pri" id="kSave">Salva</button>'}</div></div>
   <div class="ed"><div class="ed-l">
    <section class="card"><h2>1. Cliente</h2><div class="form">
     <label>Ragione sociale o nome attività<input data-k="ragione" value="${esc(k.ragione||'')}"></label><label>Partita IVA<input data-k="piva" value="${esc(k.piva||'')}"></label>
@@ -373,6 +377,7 @@ async function vContratto(id){
   $('#kPrint').onclick=()=>{$('#printArea').innerHTML=CD.render(c,S.studio);const old=document.title;document.title='Contratto '+(c.numero||'')+' - '+(k.ragione||'');setTimeout(()=>{print();document.title=old},150)};
   $('#kPdf').onclick=()=>pdfDi(()=>CD.render(c,S.studio),'Contratto '+(c.numero||'bozza')+' '+(k.ragione||''),'#kPdf');
   if($('#kSign'))$('#kSign').onclick=firmaFornitore;
+  if($('#kDup'))$('#kDup').onclick=()=>{const n=clone(c);Object.assign(n,{id:null,numero:null,stato:'bozza',condiviso:false,firma_fornitore:null,firma_cliente:null,token:undefined});delete n.token;n.dati.fornitore={...S.studio,...(n.dati.fornitore||{})};ccur=n;dirty=true;history.replaceState(null,'','#contratto/nuovo');vContratto('nuovo');toast('Copia creata: controlla i dati e salva')};
   if($('#kShare'))$('#kShare').onclick=shareContr;
   if($('#kAnn'))$('#kAnn').onclick=async()=>{if(!confirm('Annullare il contratto '+c.numero+'? Il link per la firma smette di funzionare.'))return;const {error}=await sb.from('contratti').update({stato:'annullato',condiviso:false}).eq('id',c.id);if(error)return toast(error.message,'err');dirty=false;await loadContr();ccur=null;location.hash='contratti'};
 }
