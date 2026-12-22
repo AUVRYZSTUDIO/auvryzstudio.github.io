@@ -19,11 +19,11 @@
   const toRow = r => ({ id: r.id, tipo: r.type, origine: r.source, nome: (r.name || '').slice(0, 60) || null, persone: r.people || null, orario: r.time || null, pizze: r.items || [], modalita: r.mode || null, indirizzo: r.address ? String(r.address).slice(0, 160) : null, totale: r.total || 0, trascrizione: (r.transcript || []).slice(0, 40) });
 
   let sb = null, cache = [], readyP = null;
+  const SELF = (document.currentScript && document.currentScript.src) || ([...document.scripts].find(x => /agente\.js/.test(x.src)) || {}).src || '';
   const loadLib = () => new Promise((ok, ko) => {
     if (window.supabase) return ok();
-    const here = document.currentScript || [...document.scripts].find(x => /agente\.js/.test(x.src));
     const sc = document.createElement('script');
-    sc.src = new URL('../../assets/vendor/supabase.js', here ? here.src : location.href).href;
+    sc.src = new URL('../../assets/vendor/supabase.js', SELF || location.href).href;
     sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
   });
   const ready = () => readyP || (readyP = (async () => {
