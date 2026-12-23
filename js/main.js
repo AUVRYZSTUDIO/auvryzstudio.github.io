@@ -19,11 +19,10 @@
   addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
 
   // ---------- Effetti legati allo scroll ----------
-  const prog = $('#prog'), stage = $('#stage'), hero = $('#hero');
+  const stage = $('#stage'), hero = $('#hero');
   const onScroll = () => {
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     top.classList.toggle('sc', y > 10);
-    prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     if (!calm) {
       // il logo si allontana e sfuma scorrendo, come nelle pagine prodotto
       const k = Math.min(1, y / (hero.offsetHeight * .8));
@@ -94,27 +93,6 @@
     });
     hero.addEventListener('pointerleave', () => { mx = my = 0; ['--rx', '--ry', '--tx', '--ty'].forEach(p => emblem.style.removeProperty(p)); });
   }
-
-  // ---------- Manifesto: le parole si accendono scorrendo ----------
-  const words = $('#words');
-  words.innerHTML = words.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span> `).join('');
-  const ws = $$('#words .w');
-  const lightWords = () => {
-    if (calm) { ws.forEach(w => w.classList.add('on')); return; }
-    const r = words.getBoundingClientRect();
-    const k = Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / (r.height + innerHeight * .35)));
-    const n = Math.round(k * ws.length);
-    ws.forEach((w, i) => w.classList.toggle('on', i < n));
-  };
-  addEventListener('scroll', lightWords, { passive: true });
-  lightWords();
-
-  // ---------- Luce sui bordi delle card ----------
-  $$('.glow').forEach(el => el.addEventListener('pointermove', e => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  }));
 
   // ---------- Browser che costruisce un sito ----------
   const demos = [
@@ -322,17 +300,6 @@
     } finally { sending = false; }
   });
   form.addEventListener('input', e => e.target.classList.remove('bad'));
-
-  // ---------- Bottoni magnetici ----------
-  if (!calm && fine) {
-    $$('.mag').forEach(b => {
-      b.addEventListener('pointermove', e => {
-        const r = b.getBoundingClientRect();
-        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-  }
 
   $('#yr').textContent = new Date().getFullYear();
 }

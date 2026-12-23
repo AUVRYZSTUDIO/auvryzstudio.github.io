@@ -63,7 +63,7 @@ a{color:inherit}
 .status i{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80}
 .status.closed i{background:#f87171;box-shadow:none}
 .hero h1{font-size:clamp(64px,11vw,150px)}
-.hero h1 span{color:var(--r);display:block}
+.hero h1 span{display:block}
 .hero p.l{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:36ch;margin:20px 0 28px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .badges{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:14px;color:var(--mute)}
@@ -86,7 +86,7 @@ a{color:inherit}
     <h1>Forno a legna.<span>Zero attese.</span></h1>
     <p class="l">Impasto a 48 ore di lievitazione, ingredienti scelti e una pizza che arriva calda. Ordina dal sito e passa a ritirarla, o te la portiamo noi.</p>
     <div class="acts"><a href="#menu" class="btn btn-r">Ordina ora</a><a href="#info" class="btn btn-o">Orari e dove siamo</a></div>
-    <p class="gtrust"><span class="st">★★★★★</span> <b>4,7</b> su Google · 1.184 recensioni</p>
+    <p class="gtrust"><span class="st">★★★★★</span> <b>4,7</b> su Google, 1.184 recensioni</p>
     <p class="badges"><span><b>Asporto</b> pronto in 20 minuti</span><span><b>Consegna</b> entro 3 km</span><span><b>Senza glutine</b> su richiesta</span></p>
   </div>
   <div class="pizza" role="img" aria-label="Una pizza margherita appena sfornata"><div class="steam"><i></i><i></i><i></i></div><div class="base"><img src="img/hero.jpg" alt="" width="1400" height="1400"></div></div>
@@ -95,7 +95,6 @@ a{color:inherit}
 <style>
 .sec{padding:clamp(70px,10vw,120px) 0}
 .sec h2{font-size:clamp(46px,7vw,88px);margin-bottom:12px}
-.sec h2 span{color:var(--r)}
 .lede{color:var(--mute);max-width:50ch;margin-bottom:34px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
 .filters button{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--card);color:var(--ink);font:600 14px var(--f);cursor:pointer}
@@ -120,7 +119,7 @@ a{color:inherit}
 @media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec" id="menu"><div class="wrap">
-  <h2>Il <span>menù</span></h2>
+  <h2>Il menù</h2>
   <p class="lede">Tocca il + per aggiungere al carrello. Tutte le pizze si possono fare con impasto senza glutine (+2 €).</p>
   <div class="filters" id="filters"></div>
   <div class="grid" id="grid"></div>
@@ -159,7 +158,7 @@ a{color:inherit}
 </style>
 <section class="sec callsec" id="chiama"><div class="wrap cs">
   <div>
-    <h2>Prova una <span>chiamata vera.</span></h2>
+    <h2>Prova una chiamata vera.</h2>
     <p class="lede">Venerdì sera, forno pieno, telefono che squilla. Ascolta come viene presa una telefonata d'asporto nelle ore di punta: dall'ordine alla conferma in meno di un minuto.</p>
     <ul>
       <li><b>Nessuna attesa:</b> si risponde subito, anche quando in sala c'è il pienone</li>
@@ -178,7 +177,7 @@ a{color:inherit}
 </div></section>
 
 <section class="sec come" id="come"><div class="wrap">
-  <h2>Come <span>ordinare</span></h2>
+  <h2>Come ordinare</h2>
   <p class="lede">Tre passaggi, niente telefonate a vuoto nell'ora di punta.</p>
   <div class="how">
     <div><b>1</b><h3>Scegli</h3><p>Aggiungi al carrello le pizze che vuoi, anche con modifiche.</p></div>
@@ -227,13 +226,13 @@ a{color:inherit}
 @media (max-width:600px){.rv-qr{flex-wrap:wrap}.rv-qr .rv-btn{width:100%}}
 </style>
 <section class="bz-offer" aria-label="Offerta di benvenuto"><div class="wrap"><div class="card">
-  <div><small>PRIMO ORDINE ONLINE</small><h2>-10% sulla prima pizza ordinata dal sito.</h2><p>Ordina dal menù, scegli ritiro o consegna e usa il codice quando ordini. Niente app da scaricare, niente registrazione.</p></div>
+  <div><h2>-10% sulla prima pizza ordinata dal sito.</h2><p>Ordina dal menù, scegli ritiro o consegna e usa il codice quando ordini. Niente app da scaricare, niente registrazione.</p></div>
   <div class="cta"><div class="code" aria-label="Codice sconto FUOCO10">FUOCO10</div><a class="btn btn-o" style="background:#fff;color:#151010" href="#menu">Ordina ora</a><span class="fine">Valido una volta per cliente, su ritiro e consegna.</span></div>
 </div></div></section>
 
 <section class="sec revs" id="recensioni"><div class="wrap">
   <div class="rv-top">
-    <div><h2>Dicono di <span>noi.</span></h2></div>
+    <div><h2>Dicono di noi.</h2></div>
     <div class="rv-score"><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><div><b>4,7</b><span class="rv-st" aria-hidden="true">★★★★★</span><small>1.184 recensioni su Google</small></div></div>
   </div>
   <div class="rv-grid"><figure class="rv"><div class="rv-h"><span class="rv-av" aria-hidden="true">L</span><div><b>Luca B.</b><small>1 settimana fa</small></div><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg></div><div class="rv-st" aria-label="5 stelle su 5">★★★★★</div><blockquote>Impasto leggerissimo, il giorno dopo non hai sete. La Fuoco con la nduja è pazzesca.</blockquote></figure><figure class="rv"><div class="rv-h"><span class="rv-av" aria-hidden="true">S</span><div><b>Sara T.</b><small>3 settimane fa</small></div><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg></div><div class="rv-st" aria-label="5 stelle su 5">★★★★★</div><blockquote>Ordinato al telefono alle 20:15, pronta alle 20:35 come promesso. Calda e perfetta.</blockquote></figure><figure class="rv"><div class="rv-h"><span class="rv-av" aria-hidden="true">A</span><div><b>Andrea C.</b><small>1 mese fa</small></div><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg></div><div class="rv-st" aria-label="5 stelle su 5">★★★★★</div><blockquote>Finalmente una senza glutine che sa di pizza vera. Personale gentilissimo, torneremo.</blockquote></figure></div>
@@ -252,7 +251,7 @@ a{color:inherit}
 </div></section>
 
 <section class="sec" id="info"><div class="wrap">
-  <h2>Orari e <span>dove siamo</span></h2>
+  <h2>Orari e dove siamo</h2>
   <div class="info">
     <ul class="hours" id="hours"></ul>
     <div class="where"><h3>Via del Forno 21</h3><p>Ritiro al bancone, senza fila per chi ha ordinato online. Consegna gratuita entro 3 km per ordini da 20 €.</p><p>Tel. 000 000 0000</p><a href="#info">Apri in Google Maps</a></div>
@@ -266,15 +265,15 @@ a{color:inherit}
 <style>
 /* ---- blocchi business: offerta, instagram, faq, barra mobile ---- */
 .bz-offer{padding:clamp(50px,7vw,90px) 0;background:var(--bg)}
-.bz-offer .card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:30px;align-items:center;padding:clamp(26px,4vw,44px);border-radius:24px;background:linear-gradient(120deg,#e8381f,#ff7a2f);color:#fff;position:relative;overflow:hidden}
-.bz-offer .card::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:#ffb703;opacity:.35;pointer-events:none;z-index:0}
+.bz-offer .card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:30px;align-items:center;padding:clamp(26px,4vw,44px);border-radius:24px;background:var(--r);color:#fff;position:relative;overflow:hidden}
+.bz-offer .card::after{display:none;content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:#ffb703;opacity:.35;pointer-events:none;z-index:0}
 .bz-offer .card>div{position:relative;z-index:1}
 .bz-offer small{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;opacity:.8;margin-bottom:8px}
 .bz-offer h2{margin:0 0 10px;font:400 40px var(--d);font-size:clamp(30px,4vw,48px);line-height:1.05}
-.bz-offer p{margin:0;opacity:.85;max-width:48ch}
+.bz-offer p{margin:0;max-width:48ch}
 .bz-offer .cta{display:flex;flex-direction:column;gap:10px;align-items:stretch;position:relative;z-index:1}
 .bz-offer .code{text-align:center;border:1.5px dashed currentColor;border-radius:12px;padding:10px;font:700 20px/1.2 ui-monospace,monospace;letter-spacing:.12em}
-.bz-offer .fine{font-size:12px;opacity:.7;text-align:center}
+.bz-offer .fine{font-size:12px;text-align:center}
 @media (max-width:760px){.bz-offer .card{grid-template-columns:minmax(0,1fr)}}
 .bz-ig{padding:clamp(60px,8vw,100px) 0;background:var(--bg2)}
 .bz-ig .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:26px}
@@ -398,7 +397,7 @@ a{color:inherit}
 .hang svg{width:30px;height:30px;transform:rotate(135deg)}
 .mute{background:var(--card)}
 .mute[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.live-agent{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;background:linear-gradient(135deg,rgba(232,56,31,.22),rgba(255,183,3,.12));border:1px solid rgba(255,183,3,.35);border-radius:18px;padding:18px 20px;margin:0 0 16px}
+.live-agent{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;background:rgba(232,56,31,.14);border:1px solid rgba(232,56,31,.45);border-radius:18px;padding:18px 20px;margin:0 0 16px}
 .live-agent b{display:block;font-size:16px}
 .live-agent span{display:block;color:var(--mute);font-size:14px;max-width:44ch}
 .live-agent .ok{color:#4ade80;font-weight:700}

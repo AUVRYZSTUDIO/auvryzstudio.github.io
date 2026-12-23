@@ -65,7 +65,6 @@ a{color:inherit}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-top:clamp(50px,8vw,100px);padding-bottom:clamp(60px,9vw,120px)}
 .since{font:italic 500 18px var(--serif);color:var(--b);margin-bottom:18px}
 .hero h1{font-size:clamp(46px,7vw,88px);letter-spacing:-.01em}
-.hero h1 em{color:var(--b)}
 .hero p.l{font-size:19px;opacity:.85;max-width:38ch;margin:22px 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px}
 .open{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:14px;opacity:.9}
@@ -79,8 +78,7 @@ a{color:inherit}
 </style>
 <header class="hero"><div class="wrap">
   <div>
-    <p class="since">Dal 1994, nel cuore del borgo</p>
-    <h1>Cucina di stagione, <em>fatta con calma.</em></h1>
+    <h1>Cucina di stagione, fatta con calma.</h1>
     <p class="l">Pasta tirata a mano ogni mattina, verdure dell'orto vicino e una cantina di piccoli produttori. Pranzo e cena, su prenotazione.</p>
     <div class="acts"><a href="#prenota" class="btn btn-b">Prenota un tavolo</a><a href="#menu" class="btn btn-o">Guarda il menù</a></div>
     <p class="open" id="open"><i></i><span id="openTxt">Controllo orari…</span></p>
@@ -91,24 +89,16 @@ a{color:inherit}
 
 <style>
 .stats{background:var(--g2);color:var(--p)}
-.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
-.stats div{padding:30px 20px;border-left:1px solid rgba(239,231,218,.1);text-align:center}
-.stats div:first-child{border-left:0}
-.stats b{display:block;font:600 clamp(30px,3.6vw,44px)/1 var(--serif);color:var(--b)}
-.stats span{display:block;margin-top:8px;font-size:13.5px;opacity:.8;letter-spacing:.03em}
-@media (max-width:760px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div{border-top:1px solid rgba(239,231,218,.1)}}
+.stats p{margin:0;padding:clamp(30px,4vw,46px) 0;font:italic 400 clamp(20px,2.2vw,27px)/1.4 var(--serif);max-width:44ch}
 </style>
-<section class="stats" aria-label="L'osteria in numeri"><div class="wrap">
-  <div><b>30</b><span>anni nel borgo</span></div>
-  <div><b>80+</b><span>etichette in cantina</span></div>
-  <div><b>40</b><span>coperti, non uno di più</span></div>
-  <div><b>km 0</b><span>verdure dall'orto vicino</span></div>
+<section class="stats"><div class="wrap">
+  <p>Dal 1994 nel cuore del borgo, con ottanta etichette in cantina e le verdure dall'orto qui vicino.</p>
 </div></section>
 
 
 <style>
 .sec{padding:clamp(70px,10vw,120px) 0}
-.kick{font:italic 500 18px var(--serif);color:#6f5530;margin-bottom:10px}
+.where{font:600 22px var(--serif);margin:6px 0 16px}
 .sec h2{font-size:clamp(36px,5vw,58px);margin-bottom:14px}
 .lede{color:var(--mute);max-width:52ch;margin-bottom:40px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--p2);margin-bottom:30px}
@@ -127,7 +117,6 @@ a{color:inherit}
 @media (max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}.mimg{position:static;aspect-ratio:16/10;order:-1}}
 </style>
 <section class="sec" id="menu"><div class="wrap">
-  <p class="kick">Il menù</p>
   <h2>Quello che c'è oggi.</h2>
   <p class="lede">Il menù cambia con le stagioni. Chiedici sempre i piatti del giorno: a voce ne raccontiamo altri.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -146,7 +135,6 @@ a{color:inherit}
 @media (max-width:860px){.wines{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec cantina" id="cantina"><div class="wrap">
-  <p class="kick">La cantina</p>
   <h2>Piccoli produttori, grandi bicchieri.</h2>
   <p class="lede">Oltre 80 etichette, quasi tutte da cantine che conosciamo di persona. Ecco tre consigli di questa stagione.</p>
   <div class="wines">
@@ -193,13 +181,12 @@ a{color:inherit}
 <section class="sala" aria-label="La sala"><div class="wrap"><p>Quaranta coperti, luci basse e nessuna fretta.</p><small>La nostra sala, aperta a pranzo e a cena.</small></div></section>
 
 <section class="bz-offer" aria-label="Offerta di benvenuto"><div class="wrap"><div class="card">
-  <div><small>MENÙ DEGUSTAZIONE</small><h2>Cinque portate, scelte dallo chef.</h2><p>Il modo migliore per conoscere la nostra cucina: cinque assaggi di stagione e un calice in abbinamento. Su prenotazione, dal martedì al giovedì.</p></div>
+  <div><h2>Cinque portate, scelte dallo chef.</h2><p>Il modo migliore per conoscere la nostra cucina: cinque assaggi di stagione e un calice in abbinamento. Su prenotazione, dal martedì al giovedì.</p></div>
   <div class="cta"><div class="code" aria-label="Codice sconto BORGO5">BORGO5</div><a class="btn btn-b" href="#prenota">Prenota la degustazione</a><span class="fine">Calice di benvenuto offerto prenotando online con il codice.</span></div>
 </div></div></section>
 
 <section class="sec" id="prenota"><div class="wrap book">
   <div>
-    <p class="kick">Prenota</p>
     <h2>Il tuo tavolo, in un minuto.</h2>
     <p class="lede">Scegli giorno, orario e quante persone siete. Ti confermiamo con un messaggio. Per gruppi oltre 10 persone chiamaci.</p>
     <p class="lede" style="margin:0">Chiusi il lunedì.</p>
@@ -264,7 +251,7 @@ a{color:inherit}
 </style>
 <section class="sec revs2" id="recensioni"><div class="wrap">
   <div class="rv-top">
-    <div><p class="kick">Recensioni</p><h2>Cosa dicono di noi.</h2></div>
+    <div><h2>Cosa dicono di noi.</h2></div>
     <div class="rv-score"><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><div><b>4,8</b><span class="rv-st" aria-hidden="true">★★★★★</span><small>612 recensioni su Google</small></div></div>
   </div>
   <div class="rv-grid"><figure class="rv"><div class="rv-h"><span class="rv-av" aria-hidden="true">G</span><div><b>Giulia M.</b><small>2 settimane fa</small></div><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg></div><div class="rv-st" aria-label="5 stelle su 5">★★★★★</div><blockquote>Tagliatelle al ragù come quelle di mia nonna e un servizio attento senza essere invadente. Abbiamo prenotato dal sito in un minuto.</blockquote></figure><figure class="rv"><div class="rv-h"><span class="rv-av" aria-hidden="true">M</span><div><b>Marco R.</b><small>1 mese fa</small></div><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg></div><div class="rv-st" aria-label="5 stelle su 5">★★★★★</div><blockquote>Carta dei vini piccola ma scelta benissimo. Ci hanno consigliato un rosso di collina perfetto con il cinghiale.</blockquote></figure><figure class="rv"><div class="rv-h"><span class="rv-av" aria-hidden="true">E</span><div><b>Elena F.</b><small>3 settimane fa</small></div><svg viewBox="0 0 24 24" aria-hidden="true" class="glogo"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg></div><div class="rv-st" aria-label="5 stelle su 5">★★★★★</div><blockquote>Sala calda e tranquilla, ideale per una cena a due. Il tiramisù da solo vale il viaggio.</blockquote></figure></div>
@@ -297,12 +284,11 @@ a{color:inherit}
 
 <section class="sec" id="info"><div class="wrap info">
   <div>
-    <p class="kick">Orari</p>
     <h2>Quando siamo aperti.</h2>
     <ul class="hours" id="hours"></ul>
   </div>
   <div>
-    <p class="kick">Dove siamo</p>
+    <h3 class="where">Dove siamo</h3>
     <div class="map" role="img" aria-label="Mappa: Piazza del Borgo 3"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
 <rect width="400" height="300" fill="#e6dccb"/>
 <path d="M0 230 C80 210 140 250 220 228 S360 200 400 214 V300 H0z" fill="#cfd8c4"/>
@@ -325,7 +311,7 @@ a{color:inherit}
 /* ---- blocchi business: offerta, instagram, faq, barra mobile ---- */
 .bz-offer{padding:clamp(50px,7vw,90px) 0;background:var(--p)}
 .bz-offer .card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:30px;align-items:center;padding:clamp(26px,4vw,44px);border-radius:4px;background:var(--g);color:var(--p);position:relative;overflow:hidden}
-.bz-offer .card::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:var(--b);opacity:.35;pointer-events:none;z-index:0}
+.bz-offer .card::after{display:none;content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:var(--b);opacity:.35;pointer-events:none;z-index:0}
 .bz-offer .card>div{position:relative;z-index:1}
 .bz-offer small{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;opacity:.8;margin-bottom:8px}
 .bz-offer h2{margin:0 0 10px;font:600 40px var(--serif);font-size:clamp(30px,4vw,48px);line-height:1.05}

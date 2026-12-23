@@ -5,9 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.elevenlabs.io https://storage.googleapis.com; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://formsubmit.co https://formspree.io https://unpkg.com https://*.elevenlabs.io wss://*.elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auvryz Studio</title>
-<meta name="claude:search" content="Sito web di Auvryz Studio, studio italiano che crea siti e assistenti AI per attività locali. Stile da pagina prodotto Apple, nero e argento, con titoli enormi, un cielo stellato con il logo in orbita, testo che si illumina scorrendo, un browser che costruisce un sito mentre scorri, un confronto trascinabile prima e dopo e una griglia di servizi. Ha una chat AI da provare, i pacchetti con preventivo gratuito, domande frequenti e un modulo per chiedere una demo gratuita.">
+<meta name="claude:search" content="Sito web di Auvryz Studio, studio italiano che crea siti e assistenti AI per attività locali. Nero e argento, titoli larghi in Archivo, un cielo stellato con il logo in orbita, un browser che costruisce un sito mentre scorri, un confronto trascinabile prima e dopo, l'elenco dei servizi e una tabella dei pacchetti. Ha una chat AI da provare, i pacchetti con preventivo gratuito, domande frequenti e un modulo per chiedere una demo gratuita.">
 <meta name="description" content="Auvryz Studio crea siti web e assistenti AI per attività locali e le aiuta a farsi trovare su Google. Demo gratuita: se ti piace la compri, altrimenti nessun impegno.">
-<meta property="og:title" content="Auvryz Studio — Il tuo sito nuovo. Prima di pagarlo.">
+<meta property="og:title" content="Auvryz Studio: il tuo sito nuovo, prima di pagarlo">
 <meta property="og:description" content="Siti web e assistenti AI per attività locali. Demo gratuita, nessun impegno.">
 <meta property="og:image" content="https://auvryzstudio.github.io/assets/og.jpg">
 <meta property="og:url" content="https://auvryzstudio.github.io/">
@@ -21,7 +21,7 @@
 <link rel="manifest" href="site.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Auvryz Studio","description":"Siti web e assistenti AI per attività locali. Demo gratuita, preventivo gratuito.","email":"auvryzstudio@gmail.com","areaServed":"IT","knowsLanguage":"it"}</script>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -36,7 +36,6 @@
   </defs>
 </svg>
 
-<div class="prog" id="prog" aria-hidden="true"></div>
 <header class="top" id="top">
   <nav class="wrap nav" aria-label="Principale">
     <a href="#" class="brand" aria-label="Auvryz Studio, torna su">
@@ -63,12 +62,11 @@
 <section class="hero" id="hero">
   <canvas class="stars" id="stars" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
-    <p class="brandline in" style="--d:.05s">AUVRYZ STUDIO</p>
-    <h1 class="in" style="--d:.15s">Il tuo sito nuovo.<span>Prima di pagarlo.</span></h1>
-    <p class="lead in" style="--d:.3s">Siti web e assistenti AI per attività locali. Ti prepariamo una demo gratuita: se ti piace la compri, se no finisce lì.</p>
-    <div class="cta in" style="--d:.42s">
-      <a href="#contatti" class="btn btn-w btn-lg mag">Richiedi la demo gratuita</a>
-      <a href="#come" class="more">Guarda come funziona</a>
+    <h1>Il tuo sito nuovo, prima di pagarlo.</h1>
+    <p class="lead">Siti web e assistenti AI per negozi, saloni, ristoranti e pizzerie. Ti prepariamo una demo gratuita: se ti piace la compri, se no finisce lì.</p>
+    <div class="cta">
+      <a href="#contatti" class="btn btn-w btn-lg">Richiedi la demo gratuita</a>
+      <a href="#come" class="more">Come funziona</a>
     </div>
   </div>
   <div class="stage" id="stage" aria-hidden="true">
@@ -80,19 +78,18 @@
     </div>
     <div class="planet"></div>
   </div>
-  <p class="motto" aria-label="Build, innovate, grow"><span>Build</span><i></i><span>Innovate</span><i></i><span>Grow</span></p>
 </section>
 
 <section class="manifesto" id="manifesto">
   <div class="wrap">
-    <p class="words" id="words">Niente preventivi da decifrare. Niente contratti al buio. Prepariamo il tuo sito, te lo mostriamo sul tuo telefono e decidi tu. Se ti piace, è tuo. Se non ti piace, ci stringiamo la mano e finisce lì.</p>
+    <p class="words">Niente preventivi da decifrare. Niente contratti al buio. Prepariamo il tuo sito, te lo mostriamo sul tuo telefono e decidi tu. Se ti piace, è tuo. Se non ti piace, ci stringiamo la mano e finisce lì.</p>
   </div>
 </section>
 
 <section class="sec" id="come">
   <div class="wrap">
     <header class="head">
-      <h2>Tre passi.<span>Zero rischi.</span></h2>
+      <h2>Come funziona, in tre passi.</h2>
     </header>
     <div class="story">
       <div class="story-vis">
@@ -113,9 +110,9 @@
         <p class="cap">Siti di esempio.</p>
       </div>
       <ol class="steps" id="steps">
-        <li data-step="0"><p class="sn">Passo 1</p><h3>Ci racconti la tua attività.</h3><p>Cinque minuti al telefono, su WhatsApp o di persona nel tuo locale. Cosa fai, chi sono i tuoi clienti, cosa ti serve.</p></li>
-        <li data-step="1"><p class="sn">Passo 2</p><h3>Ti mandiamo la demo.</h3><p>In pochi giorni ricevi un link con l'anteprima del tuo sito, con i tuoi colori, i tuoi testi e le tue foto. La apri sul telefono, come un tuo cliente.</p></li>
-        <li data-step="2"><p class="sn">Passo 3</p><h3>Decidi tu.</h3><p>Ti piace? La mettiamo online con il tuo dominio. Non ti convince? Nessun costo e nessuna telefonata insistente.</p></li>
+        <li data-step="0"><p class="sn" aria-label="Passo 1">1</p><h3>Ci racconti la tua attività.</h3><p>Cinque minuti al telefono, su WhatsApp o di persona nel tuo locale. Cosa fai, chi sono i tuoi clienti, cosa ti serve.</p></li>
+        <li data-step="1"><p class="sn" aria-label="Passo 2">2</p><h3>Ti mandiamo la demo.</h3><p>In pochi giorni ricevi un link con l'anteprima del tuo sito, con i tuoi colori, i tuoi testi e le tue foto. La apri sul telefono, come un tuo cliente.</p></li>
+        <li data-step="2"><p class="sn" aria-label="Passo 3">3</p><h3>Decidi tu.</h3><p>Ti piace? La mettiamo online con il tuo dominio. Non ti convince? Nessun costo e nessuna telefonata insistente.</p></li>
       </ol>
     </div>
   </div>
@@ -124,8 +121,8 @@
 <section class="sec sec-2" id="primadopo">
   <div class="wrap">
     <header class="head">
-      <h2>Da così.<span>A così.</span></h2>
-      <p class="sub">Trascina la barra e guarda la differenza.</p>
+      <h2>Il sito vecchio e quello nuovo, a confronto.</h2>
+      <p class="sub">Trascina la barra al centro.</p>
     </header>
     <div class="ba" id="ba">
       <div class="ba-old" aria-hidden="true">
@@ -155,78 +152,52 @@
       <span class="ba-tag ba-t1" aria-hidden="true">Prima</span><span class="ba-tag ba-t2" aria-hidden="true">Dopo</span>
       <input type="range" id="barange" min="0" max="100" value="50" aria-label="Confronta il sito vecchio con quello nuovo">
     </div>
-    <p class="note c">Esempio dimostrativo con un locale inventato.</p>
+    <p class="note">Esempio dimostrativo con un locale inventato.</p>
   </div>
 </section>
 
 <section class="sec" id="esempi">
   <div class="wrap">
     <header class="head">
-      <h2>Tre siti di esempio.<span>Aprili e provali.</span></h2>
-      <p class="sub">Siti completi per attività inventate, fatti come li faremmo per te. Aprili anche dal telefono.</p>
+      <h2>Tre siti di esempio da aprire e provare.</h2>
+      <p class="sub">Siti completi per attività inventate, fatti come li faremmo per te. Funzionano anche dal telefono.</p>
     </header>
     <div class="works">
-      <a class="work glow" href="demo/ristorante/index.html">
+      <a class="work" href="demo/ristorante/index.html">
         <div class="shot"><img src="assets/shots/ristorante.jpg" alt="Anteprima del sito Osteria del Borgo" loading="lazy" width="1200" height="750"></div>
-        <div class="wi"><h3>Osteria del Borgo</h3><p>Menù stagionale, carta dei vini, prenotazione del tavolo e recensioni.</p><span class="more">Apri il sito</span></div>
+        <div class="wi"><h3>Osteria del Borgo</h3><p>Menù stagionale, carta dei vini, prenotazione del tavolo e recensioni.</p><span class="more">Apri il sito di esempio</span></div>
       </a>
-      <a class="work glow" href="demo/pizzeria/index.html">
+      <a class="work" href="demo/pizzeria/index.html">
         <div class="shot"><img src="assets/shots/pizzeria.jpg" alt="Anteprima del sito Fuoco Pizzeria" loading="lazy" width="1200" height="750"></div>
-        <div class="wi"><h3>Fuoco Pizzeria</h3><p>Chiamata d'esempio, carrello per l'asporto, offerte, recensioni e portale dove arrivano ordini e prenotazioni.</p><span class="more">Apri il sito</span></div>
+        <div class="wi"><h3>Fuoco Pizzeria</h3><p>Chiamata d'esempio, carrello per l'asporto, offerte, recensioni e portale dove arrivano ordini e prenotazioni.</p><span class="more">Apri il sito di esempio</span></div>
       </a>
-      <a class="work glow" href="demo/barbiere/index.html">
+      <a class="work" href="demo/barbiere/index.html">
         <div class="shot"><img src="assets/shots/barbiere.jpg" alt="Anteprima del sito Lama Barber Club" loading="lazy" width="1200" height="750"></div>
-        <div class="wi"><h3>Lama Barber Club</h3><p>Prenotazione con orari liberi, listino e carta fedeltà digitale per i clienti.</p><span class="more">Apri il sito</span></div>
+        <div class="wi"><h3>Lama Barber Club</h3><p>Prenotazione con orari liberi, listino e carta fedeltà digitale per i clienti.</p><span class="more">Apri il sito di esempio</span></div>
       </a>
     </div>
-    <p class="note c">Attività, nomi, prezzi e indirizzi sono inventati.</p>
+    <p class="note">Attività, nomi, prezzi e indirizzi sono inventati.</p>
   </div>
 </section>
 
 <section class="sec sec-2" id="servizi">
   <div class="wrap">
     <header class="head">
-      <h2>Tutto quello che serve.<span>In un solo studio.</span></h2>
+      <h2>Cosa facciamo per la tua attività.</h2>
     </header>
-    <div class="bento">
-      <article class="tile t-site glow">
-        <p class="tk">Build</p>
-        <h3>Il tuo sito, perfetto su ogni schermo.</h3>
-        <p>Veloce, chiaro e facile da trovare su Google. Menù, listini, prenotazioni, mappa e contatti.</p>
-        <div class="devices" aria-hidden="true">
-          <div class="laptop"><div class="scr"><img src="assets/shots/ristorante.jpg" alt="" loading="lazy"></div><b></b></div>
-          <div class="mobile"><div class="scr"><img src="assets/shots/pizzeria-m.jpg" alt="" loading="lazy"></div></div>
-        </div>
-      </article>
-      <article class="tile glow">
-        <p class="tk">Innovate</p>
-        <h3>Risponde ai clienti alle due di notte.</h3>
-        <p>Un assistente chat sul sito che conosce orari, prezzi e servizi.</p>
-        <div class="mini-chat" aria-hidden="true"><span class="me">Siete aperti domenica?</span><span>Sì, dalle 19 alle 23. Ti prenoto un tavolo?</span></div>
-      </article>
-      <article class="tile glow">
-        <p class="tk">Innovate</p>
-        <h3>Risponde al telefono quando tu non puoi.</h3>
-        <p>Informazioni e prenotazioni anche dalle chiamate perse, con un riepilogo per te.</p>
-        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-      <article class="tile glow">
-        <p class="tk">Grow</p>
-        <h3>Le tue recensioni, sul sito.</h3>
-        <p>Quelle vere della tua scheda Google, sempre aggiornate, e un QR code per chiederne di nuove ai clienti contenti.</p>
-        <div class="gcard" aria-hidden="true"><span class="stars-r">★★★★★</span><span class="gbar"><i style="width:82%"></i></span><span class="gbar"><i style="width:12%"></i></span><span class="gbar"><i style="width:4%"></i></span></div>
-      </article>
-      <article class="tile glow">
-        <p class="tk">Grow</p>
-        <h3>Ti trovano su Google Maps.</h3>
-        <p>Foto, orari, categorie e descrizione sistemati, così chi cerca in zona sceglie te.</p>
-        <svg class="mpin" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44S10 31 10 19a14 14 0 0 1 28 0c0 12-14 25-14 25z" fill="url(#chrome)"/><circle cx="24" cy="19" r="5" fill="#000"/></svg>
-      </article>
-      <article class="tile glow">
-        <p class="tk">Care</p>
-        <h3>Ci scrivi, lo facciamo noi.</h3>
-        <p>Un orario cambiato, un prezzo nuovo, una foto da aggiungere. Rispondiamo entro un giorno lavorativo.</p>
-      </article>
+    <div class="svc">
+      <div class="devices" aria-hidden="true">
+        <div class="laptop"><div class="scr"><img src="assets/shots/ristorante.jpg" alt="" loading="lazy"></div><b></b></div>
+        <div class="mobile"><div class="scr"><img src="assets/shots/pizzeria-m.jpg" alt="" loading="lazy"></div></div>
+      </div>
+      <ul class="svc-list">
+        <li><h3>Il sito</h3><p>Veloce, chiaro e facile da trovare su Google. Menù, listini, prenotazioni, mappa e contatti, comodo anche dal telefono.</p></li>
+        <li><h3>L'assistente in chat</h3><p>Risponde ai clienti anche alle due di notte. Conosce orari, prezzi e servizi; se non sa una cosa, prende il contatto e lo passa a te.</p></li>
+        <li><h3>Il risponditore telefonico</h3><p>Le chiamate a cui non riesci a rispondere non vanno perse: dà informazioni, prende prenotazioni e ti manda un riepilogo.</p></li>
+        <li><h3>Le recensioni</h3><p>Quelle vere della tua scheda Google, sul sito e sempre aggiornate. Più un QR code per chiederne di nuove ai clienti contenti.</p></li>
+        <li><h3>La scheda Google Maps</h3><p>Foto, orari, categorie e descrizione sistemati, così chi cerca in zona trova te.</p></li>
+        <li><h3>Le modifiche</h3><p>Un orario cambiato, un prezzo nuovo, una foto da aggiungere: ci scrivi e lo facciamo noi entro un giorno lavorativo.</p></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -235,7 +206,7 @@
   <div class="wrap desk-grid">
     <div>
       <header class="head" style="text-align:left;margin:0 0 26px">
-        <h2>Auvryz Desk.<span>Il telefono risponde da solo.</span></h2>
+        <h2>Auvryz Desk: il telefono risponde da solo.</h2>
         <p class="sub" style="margin-left:0">Il software per parrucchieri, centri estetici, barbieri, ristoranti e pizzerie. L'assistente AI risponde alle chiamate, controlla l'agenda vera e prenota. Tu trovi tutto nel portale, già scritto.</p>
       </header>
       <ul class="desk-list">
@@ -248,14 +219,14 @@
       <div class="desk-cta"><a href="desk/?locale" class="btn btn-w">Prova il portale</a><a href="#contatti" class="btn btn-o" data-plan="Auvryz Desk">Chiedi una demo</a></div>
       <p class="desk-login">Sei già cliente? <a href="desk/">Accedi al tuo Desk</a></p>
     </div>
-    <a class="desk-shot glow" href="desk/?locale" aria-label="Apri Auvryz Desk"><img src="assets/shots/desk.jpg" alt="Il portale Auvryz Desk con agenda, chiamate AI e incasso del giorno" loading="lazy" width="1440" height="900"></a>
+    <a class="desk-shot" href="desk/?locale" aria-label="Apri Auvryz Desk"><img src="assets/shots/desk.jpg" alt="Il portale Auvryz Desk con agenda, chiamate AI e incasso del giorno" loading="lazy" width="1440" height="900"></a>
   </div>
 </section>
 
 <section class="sec" id="demo">
   <div class="wrap demo-in">
     <div class="demo-txt">
-      <h2>Prova l'assistente AI.<span>Adesso.</span></h2>
+      <h2>Prova l'assistente AI.</h2>
       <p class="sub">È l'assistente di una pizzeria di esempio. Fagli una domanda come farebbe un tuo cliente.</p>
       <p>Sul tuo sito lo istruiamo con le informazioni della tua attività. Se non sa una cosa non la inventa: prende il contatto del cliente e lo passa a te.</p>
     </div>
@@ -274,20 +245,14 @@
 
 <section class="sec sec-2" id="noi">
   <div class="wrap noi">
-    <div class="radar" aria-hidden="true">
-      <i class="rw"></i><i class="rw"></i><i class="rw"></i>
-      <span class="sweep"></span>
-      <b class="shop" style="--x:22%;--y:30%"></b><b class="shop" style="--x:74%;--y:24%"></b><b class="shop" style="--x:68%;--y:72%"></b><b class="shop" style="--x:30%;--y:76%"></b><b class="shop" style="--x:85%;--y:50%"></b>
-      <svg class="pin" viewBox="0 0 48 48"><path d="M24 44S10 31 10 19a14 14 0 0 1 28 0c0 12-14 25-14 25z" fill="url(#chrome)"/><circle cx="24" cy="19" r="5" fill="#000"/></svg>
-    </div>
     <div>
-      <h2>Persone vere.<span>Che puoi incontrare.</span></h2>
+      <h2>Persone vere, che puoi incontrare.</h2>
       <p class="sub">Non siamo un call center e non siamo un'app. Siamo due persone che fanno siti, con un nome e un numero di telefono.</p>
-      <div class="meet">
-        <div><h3>Se sei in zona, veniamo da te.</h3><p>Passiamo nel tuo negozio o nel tuo locale: dieci minuti per conoscerci, capire cosa ti serve e poi mostrarti la demo dal vivo.</p></div>
-        <div><h3>Se sei lontano, in videochiamata.</h3><p>Stessa cosa, a distanza: condividiamo lo schermo e ti facciamo vedere il sito pezzo per pezzo.</p></div>
-        <div><h3>Anche dopo, ci siamo noi.</h3><p>Quando il sito è online hai sempre un riferimento diretto. Ci scrivi e ti risponde una persona.</p></div>
-      </div>
+    </div>
+    <div class="meet">
+      <div><h3>Se sei in zona, veniamo da te.</h3><p>Passiamo nel tuo negozio o nel tuo locale: dieci minuti per conoscerci, capire cosa ti serve e poi mostrarti la demo dal vivo.</p></div>
+      <div><h3>Se sei lontano, in videochiamata.</h3><p>Stessa cosa, a distanza: condividiamo lo schermo e ti facciamo vedere il sito pezzo per pezzo.</p></div>
+      <div><h3>Anche dopo, ci siamo noi.</h3><p>Quando il sito è online hai sempre un riferimento diretto. Ci scrivi e ti risponde una persona.</p></div>
     </div>
   </div>
 </section>
@@ -295,47 +260,43 @@
 <section class="sec" id="prezzi">
   <div class="wrap">
     <header class="head">
-      <h2>Scegli da dove partire.<span>Il preventivo è gratuito.</span></h2>
-      <p class="sub">Ogni attività è diversa: prima ti mostriamo la demo, poi ti facciamo un preventivo su misura. Paghi solo se ti piace.</p>
+      <h2>Tre pacchetti, un preventivo su misura.</h2>
+      <p class="sub">Prima ti mostriamo la demo, poi ti facciamo un preventivo gratuito. Paghi solo se ti piace.</p>
     </header>
-    <div class="plans">
-      <article class="plan glow">
-        <h3>Vetrina</h3>
-        <p class="price pq">Preventivo gratuito</p>
-        <p class="once">Per partire online</p>
-        <ul class="ticks"><li>Fino a 5 pagine</li><li>Perfetto su smartphone</li><li>Mappa, contatti e WhatsApp</li><li>Dominio per il primo anno</li></ul>
-        <a href="#contatti" class="btn btn-o" data-plan="Vetrina">Richiedi la demo</a>
-      </article>
-      <article class="plan plan-top glow">
-        <p class="tag">La scelta più completa</p>
-        <h3>Crescita</h3>
-        <p class="price pq">Preventivo gratuito</p>
-        <p class="once">Per farsi trovare e scegliere</p>
-        <ul class="ticks"><li>Tutto il pacchetto Vetrina</li><li>Le tue recensioni Google sul sito</li><li>QR code per chiedere recensioni ai clienti</li><li>Scheda Google Maps curata</li><li>Assistente chat AI</li></ul>
-        <a href="#contatti" class="btn btn-w" data-plan="Crescita">Richiedi la demo</a>
-      </article>
-      <article class="plan glow">
-        <h3>Su misura</h3>
-        <p class="price pq">Preventivo gratuito</p>
-        <p class="once">Per chi vuole di più</p>
-        <ul class="ticks"><li>Prenotazioni online</li><li>Negozio online</li><li>Risponditore telefonico AI</li><li>Integrazioni con i tuoi strumenti</li></ul>
-        <a href="#contatti" class="btn btn-o" data-plan="Su misura">Parliamone</a>
-      </article>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <caption class="sr">Cosa comprende ogni pacchetto</caption>
+        <thead><tr><td></td><th scope="col">Vetrina<small>Per partire online</small></th><th scope="col">Crescita<small>Per farsi trovare e scegliere</small></th><th scope="col">Su misura<small>Per chi vuole di più</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sito fino a 5 pagine, comodo dal telefono</th><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Mappa, contatti e WhatsApp</th><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Dominio per il primo anno</th><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Le tue recensioni Google sul sito</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">QR code per chiedere recensioni</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Scheda Google Maps curata</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Assistente chat AI</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Prenotazioni online</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Negozio online</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Risponditore telefonico AI</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+          <tr><th scope="row">Integrazioni con i tuoi strumenti</th><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="n" role="img" aria-label="Non incluso">–</span></td><td><span class="y" role="img" aria-label="Incluso">✓</span></td></tr>
+        </tbody>
+        <tfoot><tr><td></td><td><a href="#contatti" class="btn btn-o btn-sm" data-plan="Vetrina">Scegli Vetrina</a></td><td><a href="#contatti" class="btn btn-o btn-sm" data-plan="Crescita">Scegli Crescita</a></td><td><a href="#contatti" class="btn btn-o btn-sm" data-plan="Su misura">Parliamone</a></td></tr></tfoot>
+      </table>
     </div>
-    <div class="care glow">
+    <div class="care">
       <div>
-        <h3>Assistenza mensile</h3>
+        <h3>Assistenza mensile, per tutti i pacchetti</h3>
         <p>Hosting, aggiornamenti, backup e piccole modifiche quando ti servono. Disdici quando vuoi.</p>
       </div>
       <a href="#contatti" class="btn btn-o" data-plan="Non lo so ancora">Chiedi un preventivo</a>
     </div>
-    <p class="note c">Nessun anticipo e nessun impegno: il preventivo arriva dopo che hai visto la demo.</p>
+    <p class="note">Nessun anticipo e nessun impegno: il preventivo arriva dopo che hai visto la demo.</p>
   </div>
 </section>
 
 <section class="sec sec-2" id="faq">
   <div class="wrap faq">
-    <h2>Domande<span>frequenti.</span></h2>
+    <h2>Domande frequenti.</h2>
     <div class="qs">
       <details><summary>Ci possiamo incontrare di persona?</summary><p>Sì. Se la tua attività è nella nostra zona veniamo noi da te, sia per conoscerci sia per mostrarti la demo. Se sei più lontano facciamo tutto in videochiamata.</p></details>
       <details><summary>La demo è davvero gratis?</summary><p>Sì. Prepariamo l'anteprima del tuo sito senza chiederti nulla. Se non ti piace non paghi niente e non ti richiamiamo dieci volte.</p></details>
@@ -351,14 +312,14 @@
 <section class="sec contact" id="contatti">
   <div class="wrap contact-in">
     <div>
-      <h2>Il tuo sito nuovo<span>ti aspetta.</span></h2>
-      <p class="sub">Raccontaci in due righe la tua attività. Ti rispondiamo entro 24 ore e, se sei in zona, passiamo a trovarti.</p>
+      <h2>Raccontaci la tua attività.</h2>
+      <p class="sub">Bastano due righe. Ti rispondiamo entro 24 ore e, se sei in zona, passiamo a trovarti.</p>
       <div class="direct">
-        <a href="mailto:auvryzstudio@gmail.com" class="dl glow">
+        <a href="mailto:auvryzstudio@gmail.com" class="dl">
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
           <span><small>Email</small>auvryzstudio@gmail.com</span>
         </a>
-        <a href="https://wa.me/390000000000" class="dl glow">
+        <a href="https://wa.me/390000000000" class="dl">
           <svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 1.8 3.8 4 4.6l1.2-1.1 1.8.8-.4 1.6c-3.6.2-7.3-3.3-7.3-7l1.6-.4.8 1.8z"/></svg>
           <span><small>WhatsApp</small>Scrivici su WhatsApp</span>
         </a>
@@ -398,7 +359,6 @@
 
 <footer class="foot">
   <div class="wrap">
-    <svg class="big" viewBox="0 0 1000 150" aria-hidden="true"><defs><linearGradient id="bigc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#d8dce4"/><stop offset=".55" stop-color="#7d8594"/><stop offset="1" stop-color="#eef0f5"/></linearGradient></defs><text x="0" y="132" textLength="1000" lengthAdjust="spacingAndGlyphs" font-size="150" fill="url(#bigc)">AUVRYZ</text></svg>
     <div class="foot-in">
       <a href="#" class="brand"><svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><use href="#mark"/></svg><span class="wm">AUVRYZ<small>STUDIO</small></span></a>
       <nav aria-label="Secondaria"><a href="#servizi">Servizi</a><a href="#prezzi">Pacchetti</a><a href="#contatti">Contatti</a><a href="desk/">Area clienti</a><a href="privacy.html">Privacy</a><a href="cookie.html">Cookie</a><a href="note-legali.html">Note legali</a><a href="condizioni.html">Condizioni</a></nav>
@@ -408,7 +368,6 @@
 </footer>
 
 <script src="config.js"></script>
-<script src="js/main.js?v=2"></script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>
