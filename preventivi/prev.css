@@ -200,3 +200,4 @@ label small{font-weight:500;color:var(--mute)}
 .padbox .btn{position:absolute;right:6px;top:6px}
 @media (max-width:700px){.cdoc{padding:24px 18px}.cd-firme,.cd-firme.one{grid-template-columns:1fr}}
 @media print{.print-area .cdoc{box-shadow:none;padding:0;max-width:none}.cd-art{break-inside:avoid}}
+.login-card .brand b{opacity:.75}
